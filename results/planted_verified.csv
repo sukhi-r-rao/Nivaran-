@@ -1,0 +1,13 @@
+bug_id,buggy_status,fixed_status,fixed_seconds,usable,bm25_description_top5
+planted/tdom-01,fail,pass,0.82,True,True
+planted/tdom-02,fail,pass,0.68,True,True
+planted/tdom-03,fail,pass,0.85,True,False
+planted/tdom-04,fail,pass,0.92,True,False
+planted/tdom-05,fail,pass,0.72,True,True
+planted/tdom-06,fail,pass,0.86,True,True
+planted/fastopenapi-01,fail,pass,0.88,True,False
+planted/fastopenapi-02,fail,pass,0.83,True,True
+planted/fastopenapi-03,fail,pass,0.87,True,True
+planted/fastopenapi-04,fail,pass,0.89,True,True
+planted/fastopenapi-05,fail,pass,0.88,True,False
+planted/fastopenapi-06,fail,pass,1.02,True,False

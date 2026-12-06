@@ -1,0 +1,9 @@
+name: quixbugs_b5_api
+dataset: quixbugs
+retriever: hybrid
+mode: agent
+feedback_rounds: 0
+samples: 1
+model: api
+top_k: 5
+bugs: all

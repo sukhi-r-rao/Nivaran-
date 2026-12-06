@@ -1,0 +1,267 @@
+# Planted bugs (spec 11.2.3). One entry per bug; the bug is a unified diff against the
+# clean commit. Verify with: python scripts/verify_planted.py
+#
+# The two projects must be approved by the owner first (MIT or Apache-2.0, first release
+# or major rewrite in 2025+, 2,000-20,000 lines of Python, pytest suite < 2 min, no
+# compiled extensions). Entry format:
+#
+# - bug_id: planted/<project>-<nn>
+#   project: <project>
+#   repo_url: https://github.com/<org>/<project>
+#   commit: <full sha of the clean version>
+#   buggy_file: src/<project>/utils.py
+#   buggy_function: parse_range          # or Class.method
+#   bug_type: off_by_one
+#   description: "Requesting the last page of results returns one item fewer than expected."
+#   test_cmd: ["tests/test_pagination.py::test_last_page"]
+#   bug_diff: |
+#     --- a/src/<project>/utils.py
+#     +++ b/src/<project>/utils.py
+#     @@ ...
+
+- bug_id: planted/tdom-01
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/processor.py
+  buggy_function: _expand_aria_attr
+  bug_type: wrong_value
+  description: 'Passing aria={''hidden'': False} renders a bare `aria-hidden` attribute instead of aria-hidden="false",
+    so screen readers treat the element as hidden.'
+  test_cmd:
+  - tdom/processor_test.py::TestSpecialAriaAttribute::test_interpolated_mapping
+  bug_diff: |
+    --- a/tdom/processor.py
+    +++ b/tdom/processor.py
+    @@ -372,7 +372,7 @@
+                 if sub_v is True:
+                     yield f"aria-{sub_k}", "true"
+                 elif sub_v is False:
+    -                yield f"aria-{sub_k}", "false"
+    +                yield f"aria-{sub_k}", None
+                 elif sub_v is None:
+                     yield f"aria-{sub_k}", None
+                 else:
+- bug_id: planted/tdom-02
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/escaping.py
+  buggy_function: escape_html_comment
+  bug_type: off_by_one
+  description: Text placed in an HTML comment that ends with "<!-" is emitted unchanged instead of being
+    escaped, which produces an invalid comment.
+  test_cmd:
+  - tdom/escaping_test.py::test_escape_html_comment_ends_with_lt_dash
+  bug_diff: "--- a/tdom/escaping.py\n+++ b/tdom/escaping.py\n@@ -38,7 +38,7 @@\n     text = text.replace(\"\
+    --!>\", \"--!\" + GT)\n \n     # - nor end with the string \"<!-\".\n-    if text[-3:] == \"<!-\"\
+    :\n+    if text[-2:] == \"<!-\":\n         text = text[:-3] + LT + \"!-\"\n \n     return text\n"
+- bug_id: planted/tdom-03
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/processor.py
+  buggy_function: _resolve_html_attrs
+  bug_type: missing_case
+  description: 'Interpolating False as an attribute value (e.g. disabled={False}, or data={''x'': False})
+    renders the attribute as disabled="False" instead of leaving it out.'
+  test_cmd:
+  - tdom/processor_test.py::TestInterpolatedAttribute::test_interpolated_attr_false
+  - tdom/processor_test.py::TestSpecialDataAttribute::test_interpolated_data_attributes
+  - tdom/processor_test.py::TestSpecialDataAttribute::test_callback_formatter
+  - tdom/processor_test.py::test_process_template_iterables[get_select_t_with_list]
+  - tdom/processor_test.py::test_process_template_iterables[get_select_t_with_generator]
+  - tdom/processor_test.py::test_process_template_iterables[get_select_t_with_concat]
+  bug_diff: |
+    --- a/tdom/processor.py
+    +++ b/tdom/processor.py
+    @@ -656,7 +656,7 @@
+             match value:
+                 case True:
+                     yield key, None
+    -            case False | None:
+    +            case None:
+                     pass
+                 case _:
+                     yield key, str(value)
+- bug_id: planted/tdom-04
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/template_utils.py
+  buggy_function: TemplateRef.concat
+  bug_type: wrong_variable
+  description: "When a component receives children, the rendered children are replaced by unrelated values from elsewhere in the template (e.g. 'iddataclass' instead of 'Hello, Component!'); templates without components render correctly."
+  test_cmd:
+  - tdom/processor_test.py::TestFunctionComponent::test_with_children
+  - tdom/processor_test.py::TestFunctionComponent::test_with_no_children
+  - tdom/processor_test.py::TestComponentSpecialUsage::test_component_passed_as_attr_value
+  - tdom/processor_test.py::test_integration_basic
+  - tdom/processor_test.py::test_component_integration
+  - tdom/template_utils_test.py::test_template_ref_concat
+  - tdom/template_utils_test.py::test_template_ref_concat_with_nonzero_start
+  bug_diff: "--- a/tdom/template_utils.py\n+++ b/tdom/template_utils.py\n@@ -94,7 +94,7 @@\n         \
+    \        self.strings[-1] + other.strings[0],\n                 *other.strings[1:],\n            \
+    \ ),\n-            i_start=other.i_start if self.is_literal else self.i_start,\n+            i_start=self.i_start\
+    \ if self.is_literal else other.i_start,\n         )\n \n     def bind(self, interpolations: Sequence[Interpolation])\
+    \ -> Template:\n"
+- bug_id: planted/tdom-05
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/callables.py
+  buggy_function: CallableInfo.from_callable
+  bug_type: missing_statement
+  description: A component whose function has a required keyword-only argument is treated as if the argument
+    were optional, so a missing argument is not reported.
+  test_cmd:
+  - tdom/callables_test.py::test_keyword_only
+  bug_diff: "--- a/tdom/callables.py\n+++ b/tdom/callables.py\n@@ -52,8 +52,6 @@\n                   \
+    \  requires_positional = True\n                 case inspect.Parameter.KEYWORD_ONLY:\n           \
+    \          named_params.append(param.name)\n-                    if param.default is param.empty:\n\
+    -                        required_named_params.append(param.name)\n                 case inspect.Parameter.VAR_KEYWORD:\n\
+    \                     kwargs = True\n \n"
+- bug_id: planted/tdom-06
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/processor.py
+  buggy_function: parse_style_attribute_value
+  bug_type: wrong_constant
+  description: 'Any style attribute written as a string, such as style="color: red", fails with ''Invalid
+    number of parts for style property''.'
+  test_cmd:
+  - tdom/processor_test.py::TestSpecialStyleAttribute::test_style_in_templated_attr
+  - tdom/processor_test.py::TestSpecialStyleAttribute::test_style_merged_from_all_attrs
+  - tdom/processor_test.py::TestSpecialStyleAttribute::test_style_override_left_to_right
+  - tdom/processor_test.py::TestSpecialStyleAttribute::test_interpolated_style_attribute_multiple_placeholders
+  - tdom/processor_test.py::TestSpecialStyleAttribute::test_style_attribute_str
+  - tdom/processor_test.py::TestSpecialStyleAttribute::test_callback_formatter
+  bug_diff: |
+    --- a/tdom/processor.py
+    +++ b/tdom/processor.py
+    @@ -432,7 +432,7 @@
+         for prop in props:
+             if prop:
+                 prop_parts = [p.strip() for p in prop.split(":") if p.strip()]
+    -            if len(prop_parts) != 2:
+    +            if len(prop_parts) != 3:
+                     raise AttributeProcessingError(
+                         f"Invalid number of parts for style property {prop} in {style_str}"
+                     )
+- bug_id: planted/fastopenapi-01
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/resolution/resolver.py
+  buggy_function: ParameterResolver._is_required_param
+  bug_type: wrong_operator
+  description: 'Parameters declared with Query(...) or a required Path() are treated as optional: a request
+    that omits them is not rejected as missing.'
+  test_cmd:
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_is_required_param_with_baseparam_ellipsis
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_is_required_param_with_baseparam_undefined
+  bug_diff: "--- a/fastopenapi/resolution/resolver.py\n+++ b/fastopenapi/resolution/resolver.py\n@@ -448,7\
+    \ +448,7 @@\n         \"\"\"Check if parameter is required\"\"\"\n         if isinstance(param.default,\
+    \ BaseParam):\n             default_val = param.default.default\n-            result = default_val\
+    \ is ... or default_val is PydanticUndefined\n+            result = default_val is ... and default_val\
+    \ is PydanticUndefined\n             return result\n         return param.default is inspect.Parameter.empty\n\
+    \ \n"
+- bug_id: planted/fastopenapi-02
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/resolution/resolver.py
+  buggy_function: ParameterResolver._coerce_scalar_to_list
+  bug_type: wrong_comparison
+  description: A single query value for an Optional[list[int]] parameter is not wrapped into a one-item
+    list, although it works for a plain list[int] parameter.
+  test_cmd:
+  - tests/resolution/test_parameter_resolver.py::TestCoerceScalarToList::test_scalar_wrapped_for_optional_list
+  bug_diff: |
+    --- a/fastopenapi/resolution/resolver.py
+    +++ b/fastopenapi/resolution/resolver.py
+    @@ -595,7 +595,7 @@
+             origin = typing.get_origin(target)
+             if origin is typing.Union or origin is types.UnionType:
+                 args = [a for a in typing.get_args(target) if a is not type(None)]
+    -            if len(args) == 1:
+    +            if len(args) > 1:
+                     target = args[0]
+                     origin = typing.get_origin(target)
+             if origin is list:
+- bug_id: planted/fastopenapi-03
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/resolution/resolver.py
+  buggy_function: ParameterResolver._get_case_insensitive_header
+  bug_type: missing_call
+  description: Header parameters are not found when the client sends the header name in a different letter
+    case (e.g. X-Token instead of x-token); the value comes back as None.
+  test_cmd:
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_extract_value_header
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_extract_header_value_with_alias
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_extract_header_value_with_underscore_conversion
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_extract_header_value_without_header_default
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_get_case_insensitive_header
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_resolve_integration_all_sources
+  bug_diff: "--- a/fastopenapi/resolution/resolver.py\n+++ b/fastopenapi/resolution/resolver.py\n@@ -432,7\
+    \ +432,7 @@\n     ) -> str | None:\n         \"\"\"Get header value in case-insensitive manner\"\"\
+    \"\n         for key, value in headers.items():\n-            if key.lower() == header_name.lower():\n\
+    +            if key == header_name.lower():\n                 return value\n         return None\n\
+    \ \n"
+- bug_id: planted/fastopenapi-04
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/openapi/generator.py
+  buggy_function: _status_phrase
+  bug_type: wrong_exception
+  description: Generating the OpenAPI document crashes with a ValueError when a route documents a non-standard
+    status code such as 299 or 499, instead of describing it as 'Status 299'.
+  test_cmd:
+  - tests/openapi/test_openapi_generator.py::TestOpenAPIGenerator::test_non_standard_status_codes_do_not_crash
+  bug_diff: "--- a/fastopenapi/openapi/generator.py\n+++ b/fastopenapi/openapi/generator.py\n@@ -45,7\
+    \ +45,7 @@\n     \"\"\"Human phrase for a status code; non-standard codes get a generic one\"\"\"\n\
+    \     try:\n         return HTTPStatus(int(status_code)).phrase\n-    except ValueError:\n+    except\
+    \ TypeError:\n         return f\"Status {status_code}\"\n \n \n"
+- bug_id: planted/fastopenapi-05
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/resolution/resolver.py
+  buggy_function: ParameterResolver._process_numeric_constraints
+  bug_type: wrong_value
+  description: 'A query parameter declared with ge=1 rejects the value 1: the lower bound is enforced
+    as ''strictly greater than'' instead of ''greater than or equal''.'
+  test_cmd:
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_process_numeric_constraints_ge
+  bug_diff: |
+    --- a/fastopenapi/resolution/resolver.py
+    +++ b/fastopenapi/resolution/resolver.py
+    @@ -496,7 +496,7 @@
+             """Process numeric constraints (gt, ge, lt, le, multiple_of)"""
+             constraint_mapping = {
+                 "Gt": ("gt", "gt"),
+    -            "Ge": ("ge", "ge"),
+    +            "Ge": ("ge", "gt"),
+                 "Lt": ("lt", "lt"),
+                 "Le": ("le", "le"),
+                 "MultipleOf": ("multiple_of", "multiple_of"),
+- bug_id: planted/fastopenapi-06
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/core/router.py
+  buggy_function: BaseRouter.include_router
+  bug_type: missing_check
+  description: Including a sub-router whose global security requirement the parent already has lists that
+    security requirement twice in the generated OpenAPI document.
+  test_cmd:
+  - tests/core/test_base_router.py::TestBaseRouter::test_include_router_merges_global_security
+  bug_diff: "--- a/fastopenapi/core/router.py\n+++ b/fastopenapi/core/router.py\n@@ -137,8 +137,7 @@\n\
+    \ \n         # Merge global security\n         for sec in other._global_security:\n-            if\
+    \ sec not in self._global_security:\n-                self._global_security.append(sec)\n+       \
+    \     self._global_security.append(sec)\n \n     def get_routes(self) -> list[RouteInfo]:\n      \
+    \   \"\"\"Get all registered routes\"\"\"\n"

@@ -1,0 +1,9 @@
+name: planted_b4-ctrl2_local
+dataset: planted
+retriever: hybrid
+mode: sampled
+feedback_rounds: 0
+samples: 2
+model: local
+top_k: 5
+bugs: all

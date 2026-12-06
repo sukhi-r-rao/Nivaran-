@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.venv/
+.nivaran_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Benchmarks (re-created by the scripts; verified lists and bugs.yaml stay tracked)
+data/QuixBugs/
+data/bugsinpy/BugsInPy/
+data/bugsinpy/repos/
+data/bugsinpy/projects/
+data/bugsinpy/fixed/
+data/planted/repos/
+data/planted/buggy/
+
+# Never commit secrets
+.env
+
+# Generated run output (commit real experiment results deliberately)
+results/logs/
+results/metrics/
+results/charts/
+results/reviews/

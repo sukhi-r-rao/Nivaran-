@@ -1,0 +1,9 @@
+name: planted_b4-3_api
+dataset: planted
+retriever: hybrid
+mode: pipeline
+feedback_rounds: 3
+samples: 1
+model: api
+top_k: 5
+bugs: all

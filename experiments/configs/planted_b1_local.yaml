@@ -1,0 +1,9 @@
+name: planted_b1_local
+dataset: planted
+retriever: whole_file
+mode: pipeline
+feedback_rounds: 0
+samples: 1
+model: local
+top_k: 5
+bugs: all

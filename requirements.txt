@@ -1,0 +1,34 @@
+# Nivaran — pinned versions (tested on Python 3.14, Windows 11; works on 3.10-3.13 too)
+# Testing
+pytest==9.2.0
+pytest-timeout==2.4.0
+# Indexing / retrieval
+tree-sitter==0.27.0
+tree-sitter-python==0.25.0
+rank-bm25==0.2.2
+sentence-transformers==6.3.0
+transformers==5.26.0
+torch==2.15.0
+einops==0.8.2
+faiss-cpu==1.16.1
+numpy==2.5.5
+# LLMs
+requests==2.34.2
+anthropic==2.17.0
+# Config / schemas
+PyYAML==6.0.4
+pydantic==2.14.4
+# Analysis
+pandas==3.1.2
+matplotlib==3.11.2
+scipy==1.18.1
+# UI
+streamlit==1.68.0
+# Quality
+ruff==0.17.6
+# Test dependencies of the planted-bug projects (tdom, fastopenapi)
+MarkupSafe==3.0.4
+sybil[pytest]==10.2.0
+pytest-asyncio==1.5.0
+anyio==4.16.0
+httpx==0.29.0

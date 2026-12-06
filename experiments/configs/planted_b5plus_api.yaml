@@ -1,0 +1,9 @@
+name: planted_b5plus_api
+dataset: planted
+retriever: hybrid
+mode: agent_plus
+feedback_rounds: 0
+samples: 1
+model: api
+top_k: 5
+bugs: all

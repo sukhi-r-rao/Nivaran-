@@ -1,0 +1,9 @@
+name: planted_b5_local
+dataset: planted
+retriever: hybrid
+mode: agent
+feedback_rounds: 0
+samples: 1
+model: local
+top_k: 5
+bugs: all
