@@ -1,0 +1,325 @@
+@import "tailwindcss";
+
+/*
+  Nivaran palette (from the owner). Colour carries meaning:
+  champagne = action / repaired, success = tests pass, retry = trying again,
+  error = failing test / bug, neutral = queued or inactive.
+  "-ink" variants are the same hues darkened for small text on Warm Ivory (WCAG AA 4.5:1);
+  the base hues are used as fills there, and as text only on Obsidian.
+*/
+@theme {
+  --color-ivory: #f5f1e9;
+  --color-obsidian: #242320;
+  --color-champagne: #b69b72;
+  --color-taupe: #d8cfc0;
+  --color-stone: #e9e3d9;
+
+  --color-success: #6b8f71;
+  --color-retry: #d4a85f;
+  --color-error: #c96b6b;
+  --color-neutral: #a8a49e;
+
+  --color-champagne-ink: #7a6542;
+  --color-success-ink: #4e6e54;
+  --color-retry-ink: #85611f;
+  --color-error-ink: #a24646;
+  --color-neutral-ink: #6e6a64;
+  --color-obsidian-2: #2e2d29;
+  --color-obsidian-3: #3a3934;
+
+  --font-display: "Playfair Display", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-ivory);
+  -webkit-text-size-adjust: 100%;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ivory);
+  color: var(--color-obsidian);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background: rgb(182 155 114 / 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-champagne-ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.on-dark :focus-visible,
+.on-dark:focus-visible {
+  outline-color: var(--color-champagne);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+code,
+pre,
+.mono {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 48px);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: 500 15px/1 var(--font-sans);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s,
+    transform 0.4s var(--ease-out),
+    box-shadow 0.4s var(--ease-out);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn-primary {
+  background: var(--color-champagne);
+  color: var(--color-obsidian);
+}
+.btn-primary:hover {
+  background: #c4aa82;
+  box-shadow: 0 10px 30px -12px rgb(182 155 114 / 0.8);
+}
+.btn-dark {
+  background: var(--color-obsidian);
+  color: var(--color-ivory);
+}
+.btn-dark:hover {
+  background: #34332e;
+}
+.btn-ghost {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+  border-color: rgb(36 35 32 / 0.22);
+}
+.btn-ghost:hover {
+  border-color: var(--color-obsidian);
+}
+.on-dark .btn-ghost {
+  border-color: rgb(245 241 233 / 0.25);
+}
+.on-dark .btn-ghost:hover {
+  border-color: var(--color-ivory);
+}
+.btn-sm {
+  min-height: 38px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+.btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ---------- small parts ---------- */
+.eyebrow-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-champagne-ink);
+  font-weight: 500;
+}
+.on-dark .eyebrow-line {
+  color: var(--color-champagne);
+}
+.eyebrow-line::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.card {
+  background: #efe9de;
+  border: 1px solid var(--color-stone);
+  border-radius: 20px;
+}
+
+.code-block {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--color-obsidian);
+  color: #e9e3d9;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 4;
+}
+.d-add {
+  color: #a9c9ae;
+  background: rgb(107 143 113 / 0.18);
+  display: block;
+}
+.d-del {
+  color: #e6a5a5;
+  background: rgb(201 107 107 / 0.16);
+  display: block;
+}
+.d-hunk {
+  color: var(--color-champagne);
+  display: block;
+}
+.d-ctx {
+  display: block;
+  color: #bdb6aa;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  z-index: 100;
+  background: var(--color-champagne);
+  color: var(--color-obsidian);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.grain {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.animate-pulse-soft {
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+
+.boot {
+  min-height: 100vh;
+  background: var(--color-obsidian);
+}
