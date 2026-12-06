@@ -20,11 +20,11 @@ error and SHOULD be reviewed by hand (they never name the buggy function or file
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import re
 import subprocess
 import sys
-import tempfile
 import zipfile
 from pathlib import Path
 
@@ -138,37 +138,50 @@ def extract_commit(repo: Path, commit: str, dest: Path) -> None:
 
 
 def build_image(project: str, pyver: str, requirements: Path) -> str:
-    """Build nivaran-base:<py> and the per-project image; returns the image tag."""
+    """Build nivaran-base:<py> and an image for this exact requirements.txt.
+
+    Bugs of one project pin different versions (e.g. pytest 3 vs 5), so the image is keyed
+    by the requirements' content; bugs with identical requirements share it.
+    """
     short = ".".join(pyver.split(".")[:2])
     base = f"nivaran-base:{short}"
     if sh("docker", "images", "-q", base, check=False).strip() == "":
         sh("docker", "build", "-t", base, "--build-arg", f"PYTHON_VERSION={short}",
            str(config.ROOT))
-    tag = f"nivaran-bugsinpy-{project.lower()}:{short}"
+    req = read_text_any(requirements) if requirements.exists() else ""
+    digest = hashlib.sha256(req.strip().encode()).hexdigest()[:10]
+    tag = f"nivaran-bugsinpy-{project.lower()}:{short}-{digest}"
     if sh("docker", "images", "-q", tag, check=False).strip():
         return tag
-    with tempfile.TemporaryDirectory() as tmp:
-        req = read_text_any(requirements) if requirements.exists() else ""
-        Path(tmp, "requirements.txt").write_text(req, encoding="utf-8", newline="\n")
-        # One package at a time: an old pin that no longer installs must not block the
-        # others. Failures are recorded in /tmp/pip_failed.txt inside the image and printed.
-        Path(tmp, "Dockerfile").write_text(
-            f"FROM {base}\nCOPY requirements.txt /tmp/req.txt\n"
-            "RUN touch /tmp/pip_failed.txt && "
-            "grep -vE '^[[:space:]]*(#|$|-e )' /tmp/req.txt | while read -r pkg; do "
-            'pip install "$pkg" >/dev/null 2>&1 || echo "$pkg" >> /tmp/pip_failed.txt; '
-            "done\n"
-            # The project may pin an old pytest; pick a pytest-timeout that works with it.
-            "RUN V=$(python -c 'import pytest; print(pytest.__version__)') && "
-            "pip uninstall -y -q pytest-timeout && "
-            'pip install -q "pytest==$V" pytest-timeout\n',
-            encoding="utf-8", newline="\n")
-        sh("docker", "build", "-t", tag, tmp)
-        failed = sh("docker", "run", "--rm", tag, "cat", "/tmp/pip_failed.txt",
-                    check=False).split()
-        if failed:
-            print(f"  {tag}: could not install {', '.join(failed)}")
+    # `docker run` + `docker commit` instead of `docker build`: BuildKit resolves the local
+    # base image against Docker Hub and can hang on it; run/commit never touches a registry.
+    # One package at a time: an old pin that no longer installs must not block the others.
+    # The project may pin an old pytest, so pytest-timeout is then re-picked to match it.
+    script = (
+        "cat > /tmp/req.txt && touch /tmp/pip_failed.txt && "
+        "grep -vE '^[[:space:]]*(#|$|-e )' /tmp/req.txt | while read -r pkg; do "
+        'pip install -q "$pkg" >/dev/null 2>&1 || echo "$pkg" >> /tmp/pip_failed.txt; '
+        "done; V=$(python -c 'import pytest; print(pytest.__version__)') && "
+        "pip uninstall -y -q pytest-timeout >/dev/null 2>&1; "
+        'pip install -q "pytest==$V" pytest-timeout >/dev/null 2>&1; '
+        "cat /tmp/pip_failed.txt")
+    name = f"nivaran-setup-{digest}"
+    subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+    r = subprocess.run(["docker", "run", "-i", "--name", name, base,
+                        "sh", "-c", script], input=req, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=3600)
+    try:
+        if r.returncode != 0:
+            raise RuntimeError(f"installing requirements for {tag} failed: "
+                               f"{r.stderr.strip()[-500:]}")
+        # The container's command was the install script: reset it to the base default.
+        sh("docker", "commit", "--change", 'CMD ["python3"]', name, tag)
+    finally:
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+    if r.stdout.split():
+        print(f"  {tag}: could not install {', '.join(r.stdout.split())}")
     return tag
+
 
 
 def describe(result_text: str, test: str) -> str:
