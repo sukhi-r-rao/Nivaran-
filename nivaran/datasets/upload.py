@@ -12,6 +12,7 @@ from .base import Bug
 
 MAX_FILES = 5000
 MAX_BYTES = 50 * 1024 * 1024
+MAX_UNPACKED = 200 * 1024 * 1024  # zip-bomb guard
 
 
 class UploadError(ValueError):
@@ -29,11 +30,16 @@ def safe_extract(data: bytes, dest: Path) -> Path:
     names = [n for n in zf.namelist() if not n.endswith("/")]
     if len(names) > MAX_FILES:
         raise UploadError(f"The archive has {len(names)} files; the limit is {MAX_FILES}.")
+    if sum(i.file_size for i in zf.infolist()) > MAX_UNPACKED:
+        raise UploadError("The archive unpacks to more than 200 MB.")
     dest = Path(dest).resolve()
-    for n in zf.namelist():
+    for info in zf.infolist():
+        n = info.filename
+        if (info.external_attr >> 16) & 0o170000 == 0o120000:
+            raise UploadError(f"Rejected: the archive contains a symbolic link ({n}).")
         p = PurePosixPath(n.replace("\\", "/"))
         target = (dest / Path(*p.parts)).resolve() if p.parts else dest
-        if p.is_absolute() or ".." in p.parts or not str(target).startswith(str(dest)):
+        if p.is_absolute() or ".." in p.parts or not target.is_relative_to(dest):
             raise UploadError(f"Rejected: the archive contains a path outside the folder ({n}).")
     zf.extractall(dest)
     entries = [e for e in dest.iterdir() if not e.name.startswith(("__MACOSX", "."))]
@@ -64,3 +70,21 @@ def bug_from_upload(data: bytes, description: str, test_cmd: str,
     return Bug(bug_id=f"upload/{project.name}", dataset="upload", project_dir=project,
                buggy_file="", buggy_src="", fixed_src=None,
                test_cmd=parse_test_cmd(test_cmd), description=description.strip())
+
+
+def sandbox_upload(bug: Bug) -> Bug:
+    """Make an uploaded project's tests run only in the Docker sandbox.
+
+    Uploads are untrusted code, so Docker is required (SandboxUnavailable otherwise). A
+    requirements.txt at the project root is installed into a per-content image during
+    `docker build`; the tests then run in that image with --network none.
+    """
+    from .. import sandbox
+    sandbox.require()
+    req = Path(bug.project_dir) / "requirements.txt"
+    if req.is_file():
+        bug.meta["docker_image"] = sandbox.image_with_requirements(
+            req.read_text(encoding="utf-8", errors="replace"))
+    else:
+        bug.meta["docker_image"] = sandbox.ensure_sandbox_image()
+    return bug

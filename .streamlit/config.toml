@@ -1,4 +1,6 @@
 [server]
+# Local only by default; to share, set NIVARAN_APP_PASSWORD and --server.address.
+address = "localhost"
 maxUploadSize = 50
 
 [browser]

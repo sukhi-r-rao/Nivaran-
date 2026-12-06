@@ -73,3 +73,8 @@ REVIEWER_USER = """## Bug report
 
 ## Test output after the patch
 {test_output}"""
+
+REPEAT_WARNING = ("Warning: you already called {tool} with exactly these arguments at step "
+                  "{step}, and nothing has changed since, so the result is the same. Do "
+                  "something different: test a hypothesis with run_snippet, read another "
+                  "function, or write_patch a different fix. Repeating it again ends the run.")

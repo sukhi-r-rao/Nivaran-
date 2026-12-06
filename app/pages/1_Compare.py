@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
+from components import auth
 from components.ui import (
     benchmark_bug_ids,
     get_bug,
@@ -17,6 +18,7 @@ from nivaran.logging import log_path, read_log
 from nivaran.types import RepairResult
 
 st.set_page_config(page_title="Nivaran · Compare", page_icon="⚖️", layout="wide")
+auth.gate()
 st.title("⚖️ Pipeline vs Agent")
 
 ids = benchmark_bug_ids()

@@ -34,6 +34,11 @@ pip install -r requirements.txt
 
 If `pip` times out on a slow connection: `pip install --timeout 60 --retries 10 -r requirements.txt`.
 
+Optional extras: `pip install -r requirements-embeddings.txt` adds the spec's
+sentence-transformers embedding model and FAISS (not needed with the default Ollama
+embeddings). The package itself installs with `pip install -e ".[app,dev]"`, which also
+provides the `nivaran-run` and `nivaran-report` commands.
+
 ### 1.2 Ollama (local LLM and embeddings)
 
 ```powershell
@@ -45,7 +50,23 @@ ollama pull qwen3-embedding:0.6b          # code embeddings (~0.6 GB)
 Ollama starts in the tray after install. If it is not running: `ollama serve`.
 Check it with `ollama list`.
 
-### 1.3 API model (optional)
+### 1.3 Docker sandbox (needed for agents and uploads)
+
+Model-written snippets (the agent's `run_snippet`) and uploaded projects only ever run inside
+a hardened container: no network, CPU/memory/process limits, all capabilities dropped,
+read-only root filesystem, non-root user. Install and start Docker Desktop; the image
+`nivaran-sandbox:3.14` (`docker/sandbox.Dockerfile`) is built automatically on first use.
+
+```powershell
+winget install Docker.DockerDesktop      # then start Docker Desktop once
+docker info                               # must answer without an error
+```
+
+Without Docker the pipeline configurations still run; agent configurations are skipped with a
+message and the app refuses uploads. `NIVARAN_SANDBOX_ALL=1` runs every benchmark test run in
+the sandbox too.
+
+### 1.4 API model (optional)
 
 The reference model is Anthropic Claude (`claude-opus-5-5`). Set the key for the current
 PowerShell session only — it is read from `NIVARAN_API_KEY` and never logged or written:
@@ -57,7 +78,7 @@ $env:NIVARAN_API_KEY = "<your key>"
 Without the key, API configurations are skipped with a message and the app's *API* option is
 greyed out.
 
-### 1.4 Benchmarks
+### 1.5 Benchmarks
 
 ```powershell
 python scripts/fetch_quixbugs.py       # clone QuixBugs at the pinned commit into data/
@@ -66,11 +87,11 @@ python scripts/verify_planted.py       # planted bugs (after data/planted/bugs.y
 python scripts/setup_bugsinpy.py       # BugsInPy, needs Docker Desktop running
 ```
 
-### 1.5 Check the install
+### 1.6 Check the install
 
 ```powershell
 pytest                    # fast suite (< 2 min, no models needed)
-pytest -m slow            # embedding test (needs Ollama + qwen3-embedding)
+pytest -m slow            # embedding + Docker sandbox tests (need Ollama / Docker)
 ruff check .
 ```
 
@@ -90,8 +111,32 @@ streamlit run app/streamlit_app.py
 - **Compare** — runs several configurations on one bug side by side.
 - **Results** — tables and charts from `results/metrics/`.
 
-Uploaded projects run in Docker (`--network none`) when Docker is available, otherwise in a
-temporary copy on this machine.
+Uploaded projects (zip, at most 50 MB, 200 MB unpacked) run only in the Docker sandbox; a
+`requirements.txt` in the project is installed into a per-project image first.
+
+**Login.** On your own machine the app serves on `localhost` only and needs no password. To
+serve it to others, set a password first — without one the app refuses to run on a
+non-local address:
+
+```powershell
+$env:NIVARAN_APP_PASSWORD = "<choose one>"
+streamlit run app/streamlit_app.py --server.address 0.0.0.0
+```
+
+Put a TLS reverse proxy in front of it for anything beyond a trusted network.
+
+**In Docker** (app + Ollama):
+
+```powershell
+$env:NIVARAN_APP_PASSWORD = "<choose one>"
+docker compose up -d
+docker compose exec ollama ollama pull qwen2.5-coder:7b-instruct
+docker compose exec ollama ollama pull qwen3-embedding:0.6b
+```
+
+then open http://localhost:8501. Uploads from inside the container need the Docker socket
+(see the comment in `docker-compose.yml` — it gives the container control of the host's
+Docker, so only enable it on a machine you trust).
 
 ### 2.2 Experiments
 
@@ -184,6 +229,10 @@ variables, e.g.:
 | `NIVARAN_TOP_K` | `5` |
 | `NIVARAN_TEST_TIMEOUT` / `NIVARAN_PER_TEST_TIMEOUT` | `60` / `10` seconds |
 | `NIVARAN_SEED` | `42` |
+| `NIVARAN_SANDBOX_IMAGE` | `nivaran-sandbox:3.14` |
+| `NIVARAN_SANDBOX_CPUS` / `NIVARAN_SANDBOX_MEMORY` / `NIVARAN_SANDBOX_PIDS` | `2` / `2g` / `256` |
+| `NIVARAN_SANDBOX_ALL` | unset (`1` = run all tests in the sandbox) |
+| `NIVARAN_APP_PASSWORD` | unset (web app on localhost only) |
 
 Indexes are cached in `.nivaran_cache/` by project content + embedding model; delete the folder
 to rebuild. Decisions not fixed by the specification are listed in

@@ -1,0 +1,36 @@
+# Nivaran web app + local Ollama.
+#   NIVARAN_APP_PASSWORD=choose-one docker compose up -d
+#   docker compose exec ollama ollama pull qwen2.5-coder:7b-instruct
+#   docker compose exec ollama ollama pull qwen3-embedding:0.6b
+# then open http://localhost:8501
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+    # GPU (NVIDIA): uncomment
+    # deploy: {resources: {reservations: {devices: [{driver: nvidia, count: all, capabilities: [gpu]}]}}}
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+    depends_on: [ollama]
+    ports:
+      - "127.0.0.1:8501:8501"   # local only; put a TLS reverse proxy in front to share it
+    environment:
+      NIVARAN_APP_PASSWORD: ${NIVARAN_APP_PASSWORD:?set NIVARAN_APP_PASSWORD}
+      NIVARAN_API_KEY: ${NIVARAN_API_KEY:-}
+      NIVARAN_OLLAMA_HOST: http://ollama:11434
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results
+      # Uploads and agent snippets need the Docker sandbox. Mounting the Docker socket
+      # lets the app start sandbox containers, but it also gives the app container
+      # control of the host's Docker. Only enable on a machine you trust.
+      # - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+volumes:
+  ollama:

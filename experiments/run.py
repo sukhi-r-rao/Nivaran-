@@ -90,6 +90,15 @@ def run_config(cfg: dict, only: list[str] | None = None, fresh: bool = False,
     path = log_path(cfg["name"])
     if fresh and path.exists():
         path.unlink()
+    if cfg.get("mode") in ("agent", "agent_plus") and llm is None:
+        # run_snippet only works in the Docker sandbox; without it agent runs would not be
+        # comparable across machines, so agent configurations need Docker.
+        from nivaran import sandbox
+        if not sandbox.available():
+            out(f"SKIP {cfg['name']}: agent configurations need the Docker sandbox "
+                "(start Docker Desktop).")
+            return path
+        sandbox.ensure_sandbox_image()
     if llm is None:
         from nivaran.llm.api_client import MissingAPIKey, get_llm
         try:

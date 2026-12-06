@@ -1,0 +1,9 @@
+# Optional: the spec's original embedding backend (NIVARAN_EMBED_BACKEND=sentence-transformers,
+# model jinaai/jina-embeddings-v2-base-code) and the FAISS index. ~2 GB; PyTorch and FAISS
+# DLLs are blocked by Windows Smart App Control. Not needed with the default Ollama backend.
+-r requirements.txt
+sentence-transformers==6.3.0
+transformers==5.26.0
+torch==2.15.0
+einops==0.8.2
+faiss-cpu==1.16.1

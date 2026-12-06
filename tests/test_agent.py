@@ -78,7 +78,8 @@ def test_repro_test_not_kept_when_not_assertion(calc_bug):
 
 
 def test_step_limit_then_fallback(calc_bug):
-    r, _ = run(calc_bug, [call("run_tests")] * 3 + [reply(FIXED_ADD)], steps=3)
+    r, _ = run(calc_bug, [call("run_tests"), call("read_function", name="add"),
+                          call("search_code", query="total"), reply(FIXED_ADD)], steps=3)
     assert len(r.agent_steps) == 3 and r.fallback and r.agent_error == "step limit reached"
     assert r.status == "pass" and r.attempts
 
@@ -90,3 +91,21 @@ def test_schema_and_truncate():
     assert a.k == 5
     t = truncate("a" * 5000 + "TAIL")
     assert len(t) == 4000 and t.endswith("TAIL") and "... [truncated] ..." in t
+
+
+def test_repeated_call_warns_then_ends(calc_bug):
+    read = call("read_function", name="add")
+    r, _ = run(calc_bug, [read, read, read, reply(FIXED_ADD)])
+    assert r.agent_steps[1].observation.startswith("Warning: you already called read_function")
+    assert "at step 1" in r.agent_steps[1].observation
+    assert len(r.agent_steps) == 3
+    assert r.agent_error == "repeated the same read_function call 3 times without progress"
+    assert r.fallback and r.status == "pass"
+
+
+def test_same_call_after_new_patch_is_not_a_repeat(calc_bug):
+    bad = call("write_patch", function="add", code="def add(a, b):\n    return a * b\n")
+    r, _ = run(calc_bug, [bad, call("run_tests"), PATCH, call("run_tests"),
+                          call("finish", explanation="operator")])
+    assert r.status == "pass" and not r.fallback
+    assert not any(s.observation.startswith("Warning") for s in r.agent_steps)

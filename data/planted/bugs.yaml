@@ -265,3 +265,442 @@
     \ sec not in self._global_security:\n-                self._global_security.append(sec)\n+       \
     \     self._global_security.append(sec)\n \n     def get_routes(self) -> list[RouteInfo]:\n      \
     \   \"\"\"Get all registered routes\"\"\"\n"
+- bug_id: planted/tdom-07
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/format.py
+  buggy_function: convert
+  bug_type: wrong_order
+  description: In a rendered template, {value!a} no longer escapes non-ASCII characters, while {value!r}
+    output now shows escape sequences for those characters.
+  test_cmd:
+  - tdom/format_test.py::test_convert_a
+  - tdom/processor_test.py::TestInterpolationConversion::test_ascii_raw_text
+  - tdom/processor_test.py::TestInterpolationConversion::test_ascii_escapable_normal_and_raw
+  bug_diff: |
+    --- a/tdom/format.py
+    +++ b/tdom/format.py
+    @@ -18,9 +18,9 @@
+         In the future, something like this should probably ship with Python itself.
+         """
+         if conversion == "a":
+    +        return repr(value)
+    +    elif conversion == "r":
+             return ascii(value)
+    -    elif conversion == "r":
+    -        return repr(value)
+         elif conversion == "s":
+             return str(value)
+         else:
+- bug_id: planted/tdom-08
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/escaping.py
+  buggy_function: escape_html_script
+  bug_type: missing_check
+  description: A Markup object interpolated inside a <script> element is inserted verbatim although script
+    content does not allow markup, so a value containing </script> can break out of the element.
+  test_cmd:
+  - tdom/escaping_test.py::test_escape_html_script_markup
+  bug_diff: |
+    --- a/tdom/escaping.py
+    +++ b/tdom/escaping.py
+    @@ -96,7 +96,7 @@
+         - "<script" as "\x3cscript"
+         - "</script" as "\x3c/script"`
+         """
+    -    if allow_markup and isinstance(text, HasHTMLDunder):
+    +    if isinstance(text, HasHTMLDunder):
+             return text.__html__()
+         for match_re, replace_text in SCRIPT_RES:
+             text = re.sub(match_re, replace_text, text)
+- bug_id: planted/tdom-09
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/processor.py
+  buggy_function: _expand_data_attr
+  bug_type: missing_case
+  description: Writing data={None} on an element raises an error about the data attribute instead of rendering
+    no data-* attributes.
+  test_cmd:
+  - tdom/processor_test.py::TestSpecialDataAttribute::test_data_attr_none
+  bug_diff: "--- a/tdom/processor.py\n+++ b/tdom/processor.py\n@@ -385,9 +385,7 @@\n \n def _expand_data_attr(value:\
+    \ object) -> Iterable[Attribute]:\n     \"\"\"Produce data-* attributes based on the interpolated\
+    \ value for \"data\".\"\"\"\n-    if value is None:\n-        return\n-    elif isinstance(value,\
+    \ Mapping):\n+    if isinstance(value, Mapping):\n         for sub_k, sub_v in value.items():\n  \
+    \           if sub_v is True or sub_v is False or sub_v is None:\n                 yield f\"data-{sub_k}\"\
+    , sub_v\n"
+- bug_id: planted/tdom-10
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/processor.py
+  buggy_function: StyleAccumulator.to_value
+  bug_type: wrong_constant
+  description: 'Elements with several style declarations render style="color: red;font-weight: bold":
+    the separator between declarations lost its space.'
+  test_cmd:
+  - tdom/processor_test.py::TestSpecialStyleAttribute::test_style_in_interpolated_attr
+  - tdom/processor_test.py::TestSpecialStyleAttribute::test_style_merged_from_all_attrs
+  - tdom/processor_test.py::TestSpecialStyleAttribute::test_interpolated_style_attribute_merged
+  - tdom/processor_test.py::TestSpecialStyleAttribute::test_interpolated_style_attribute_merged_override
+  - tdom/processor_test.py::TestSpecialStyleAttribute::test_style_attribute_str
+  - tdom/processor_test.py::TestSpecialStyleAttribute::test_callback_formatter
+  bug_diff: "--- a/tdom/processor.py\n+++ b/tdom/processor.py\n@@ -489,7 +489,7 @@\n \n         @NOTE:\
+    \ If the result would be `''` then use `None` to omit the attribute.\n         \"\"\"\n-        style_value\
+    \ = \"; \".join(\n+        style_value = \";\".join(\n             [f\"{pn}: {pv}\" for pn, pv in\
+    \ self.styles.items() if pv is not None]\n         )\n         return style_value or None\n"
+- bug_id: planted/tdom-11
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/processor.py
+  buggy_function: ClassAccumulator.merge_value
+  bug_type: wrong_condition
+  description: Interpolating a plain string into class, e.g. class={'btn primary'}, renders one class
+    per character instead of the two class names.
+  test_cmd:
+  - tdom/processor_extension_test.py::TestComponentProcessor::test_injected_app_state
+  - tdom/processor_test.py::TestSpecialClassAttribute::test_interpolated_class_attribute
+  - tdom/processor_test.py::TestSpecialClassAttribute::test_interpolated_class_attribute_with_multiple_placeholders
+  - tdom/processor_test.py::TestSpecialClassAttribute::test_class_merge_literals
+  - tdom/processor_test.py::TestSpecialClassAttribute::test_callback_formatter
+  - tdom/processor_test.py::TestFunctionComponent::test_with_children
+  - tdom/processor_test.py::TestFunctionComponent::test_with_no_children
+  - tdom/processor_test.py::TestComponentSpecialUsage::test_component_passed_as_attr_value
+  - tdom/processor_test.py::test_integration_basic
+  bug_diff: |
+    --- a/tdom/processor.py
+    +++ b/tdom/processor.py
+    @@ -522,7 +522,7 @@
+                     {str(cn): bool(toggle) for cn, toggle in value.items()}
+                 )
+             else:
+    -            if not isinstance(value, str) and isinstance(value, Sequence):
+    +            if isinstance(value, Sequence):
+                     items = value[:]
+                 else:
+                     items = (value,)
+- bug_id: planted/tdom-12
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/processor.py
+  buggy_function: ClassAccumulator.to_value
+  bug_type: missing_check
+  description: 'Classes switched off with a mapping, e.g. class={{''active'': False}}, still appear in
+    the rendered class attribute.'
+  test_cmd:
+  - tdom/processor_test.py::TestSpecialClassAttribute::test_interpolated_class_attribute
+  - tdom/processor_test.py::TestSpecialClassAttribute::test_interpolated_mapping
+  bug_diff: "--- a/tdom/processor.py\n+++ b/tdom/processor.py\n@@ -549,7 +549,7 @@\n         @NOTE: If\
+    \ the result would be `''` then use `None` to omit the attribute.\n         \"\"\"\n         class_value\
+    \ = \" \".join(\n-            [cn for cn, toggle in self.toggled_classes.items() if toggle]\n+   \
+    \         [cn for cn, toggle in self.toggled_classes.items()]\n         )\n         return class_value\
+    \ or None\n \n"
+- bug_id: planted/tdom-13
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/processor.py
+  buggy_function: _prep_component_kwargs
+  bug_type: wrong_variable
+  description: A component that takes **kwargs receives kebab-case attributes such as data-id under a
+    snake_case key (data_id) instead of the attribute's original name.
+  test_cmd:
+  - tdom/processor_test.py::TestPrepComponentKwargs::test_to_snake_pass_through
+  bug_diff: "--- a/tdom/processor.py\n+++ b/tdom/processor.py\n@@ -716,7 +716,7 @@\n                 )\n\
+    \             kwargs[snake_name] = attr_value\n         elif callable_info.kwargs:\n-            kwargs[attr_name]\
+    \ = attr_value  # Retain original attribute name\n+            kwargs[snake_name] = attr_value  #\
+    \ Retain original attribute name\n         else:\n             raise ComponentProcessingError(f\"\
+    Unexpected attribute {attr_name}.\")\n \n"
+- bug_id: planted/tdom-14
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/processor.py
+  buggy_function: serialize_html_attrs
+  bug_type: wrong_condition
+  description: An attribute whose value is the empty string (alt="" or value={''}) is rendered as a bare
+    attribute name without ="".
+  test_cmd:
+  - tdom/processor_test.py::TestLiteralAttribute::test_literal_attrs
+  - tdom/processor_test.py::TestInterpolatedAttribute::test_interpolate_attr_empty_string
+  bug_diff: |
+    --- a/tdom/processor.py
+    +++ b/tdom/processor.py
+    @@ -766,7 +766,7 @@
+         return "".join(
+             (
+                 f' {_validate_attr_name(str(k))}="{escape(v)}"'
+    -            if v is not None
+    +            if v
+                 else f" {_validate_attr_name(str(k))}"
+             )
+             for k, v in html_attrs
+- bug_id: planted/tdom-15
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/parser_utils.py
+  buggy_function: ParserPositionTranslator.line_pos_to_abs_pos
+  bug_type: off_by_one
+  description: Error-position reporting accepts an offset one character past the end of a line that is
+    not the last line, instead of rejecting it as out of range.
+  test_cmd:
+  - tdom/parser_utils_test.py::TestParserPositionTranslator::test_offset_with_line
+  - tdom/parser_utils_test.py::TestParserPositionTranslator::test_empty_line
+  bug_diff: "--- a/tdom/parser_utils.py\n+++ b/tdom/parser_utils.py\n@@ -84,7 +84,7 @@\n \n         line_start\
+    \ = self.line_start_positions[line - 1]\n         line_end = (\n-            self.line_start_positions[line]\
+    \ - 1\n+            self.line_start_positions[line]\n             if line < line_count\n         \
+    \    else self.string_end_positions[-1]\n         )\n"
+- bug_id: planted/tdom-16
+  project: tdom
+  repo_url: https://github.com/t-strings/tdom
+  commit: 3c0a15209524d2c0895102877c872b7eb1c3be41
+  buggy_file: tdom/parser_utils.py
+  buggy_function: make_parser_pos_translator
+  bug_type: off_by_one
+  description: 'Source positions reported for multi-line templates are wrong: every line after a newline
+    is treated as starting one character too early.'
+  test_cmd:
+  - tdom/parser_test.py::TestSourceInfo::test_multiline_component_spans
+  - tdom/parser_utils_test.py::TestParserPositionTranslator::test_line_pos_to_abs_pos
+  - tdom/parser_utils_test.py::TestParserPositionTranslator::test_translate_span
+  - tdom/parser_utils_test.py::TestParserPositionTranslator::test_case_nontailing_string_ends_with_newline
+  - tdom/parser_utils_test.py::TestParserPositionTranslator::test_case_tailing_string_starts_with_newline
+  - tdom/parser_utils_test.py::TestParserPositionTranslator::test_offset_with_line
+  - tdom/parser_utils_test.py::TestParserPositionTranslator::test_offset_with_line_in_middle_part
+  - tdom/parser_utils_test.py::TestParserPositionTranslator::test_empty_line
+  - tdom/parser_utils_test.py::TestParserPositionTranslator::test_bad_parser_pos_cannot_offset_interpolation
+  - tdom/processor_error_notes_test.py::TestTextInterpolations::test_mixed_multiline
+  - tdom/processor_test.py::test_integration_basic
+  - tdom/processor_test.py::test_component_integration
+  - tdom/processor_test.py::test_mathml
+  - tdom/scope_test.py::test_provider_style_component
+  - tdom/svg_test.py::test_svg_nesting
+  bug_diff: "--- a/tdom/parser_utils.py\n+++ b/tdom/parser_utils.py\n@@ -28,7 +28,7 @@\n \n     def line_starts(string:\
+    \ str) -> t.Iterator[AbsolutePosition]:\n         return (\n-            source_pos + offset + 1\n\
+    +            source_pos + offset\n             for offset, char in enumerate(string)\n           \
+    \  if char == \"\\n\"\n         )\n"
+- bug_id: planted/fastopenapi-07
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/resolution/resolver.py
+  buggy_function: ParameterResolver._determine_source
+  bug_type: wrong_order
+  description: An endpoint parameter declared with File() is looked up among the submitted form fields
+    instead of the uploaded files, so uploads never reach the handler.
+  test_cmd:
+  - tests/resolution/test_extraction_profile.py::TestExtractionProfile::test_file_param_needs_files
+  - tests/resolution/test_extraction_profile.py::TestExtractionProfile::test_nested_dependencies_are_walked
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_determine_source_file
+  bug_diff: |
+    --- a/fastopenapi/resolution/resolver.py
+    +++ b/fastopenapi/resolution/resolver.py
+    @@ -360,10 +360,10 @@
+             """Determine where to extract parameter from using param classes"""
+             # Check Body and its subclasses first (Form, File)
+             if isinstance(param.default, Body):
+    -            if isinstance(param.default, File):
+    +            if isinstance(param.default, Form):
+    +                return ParameterSource.FORM
+    +            elif isinstance(param.default, File):
+                     return ParameterSource.FILE
+    -            elif isinstance(param.default, Form):
+    -                return ParameterSource.FORM
+                 else:
+                     return ParameterSource.BODY
+             # Check Param and its subclasses (Query, Path, Header, Cookie)
+- bug_id: planted/fastopenapi-08
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/resolution/resolver.py
+  buggy_function: ParameterResolver._determine_source
+  bug_type: missing_check
+  description: On GET and HEAD routes a parameter annotated with a Pydantic model is read from the request
+    body instead of the query string, so such requests fail validation.
+  test_cmd:
+  - tests/core/test_dependency_resolver.py::TestDependencyMethodContext::test_bare_model_in_dependency_uses_query_on_get
+  - tests/core/test_dependency_resolver.py::TestDependencyMethodContext::test_bare_model_in_dependency_uses_query_on_get_async
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_determine_source_pydantic_model_no_body_methods[GET]
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_determine_source_pydantic_model_no_body_methods[HEAD]
+  - tests/resolution/test_parameter_resolver.py::TestModelResolutionEdges::test_model_container_on_get_falls_through_to_query
+  bug_diff: |
+    --- a/fastopenapi/resolution/resolver.py
+    +++ b/fastopenapi/resolution/resolver.py
+    @@ -376,8 +376,6 @@
+             elif name in path_params:
+                 return ParameterSource.PATH
+             elif ParameterResolver._is_body_model_annotation(param.annotation):
+    -            if method and method.upper() in NO_BODY_METHODS:
+    -                return ParameterSource.QUERY
+                 return ParameterSource.BODY
+             else:
+                 return ParameterSource.QUERY
+- bug_id: planted/fastopenapi-09
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/resolution/resolver.py
+  buggy_function: ParameterResolver._extract_header_value
+  bug_type: wrong_order
+  description: A Header() parameter with an explicit alias ignores the alias and reads the header named
+    after the parameter (underscores turned into dashes) instead.
+  test_cmd:
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_extract_header_value_with_alias
+  bug_diff: |
+    --- a/fastopenapi/resolution/resolver.py
+    +++ b/fastopenapi/resolution/resolver.py
+    @@ -415,10 +415,10 @@
+             # Handle header name conversion
+             header_name = param_name
+             if isinstance(param.default, Header):
+    -            if param.default.alias:
+    +            if param.default.convert_underscores:
+    +                header_name = param_name.replace("_", "-")
+    +            elif param.default.alias:
+                     header_name = param.default.alias
+    -            elif param.default.convert_underscores:
+    -                header_name = param_name.replace("_", "-")
+             else:
+                 # Default behavior for non-Header params
+                 header_name = param_name.replace("_", "-")
+- bug_id: planted/fastopenapi-10
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/resolution/resolver.py
+  buggy_function: ParameterResolver._get_default_value
+  bug_type: missing_check
+  description: When a required parameter declared with `...` is missing, its default comes back as the
+    Ellipsis / PydanticUndefined marker instead of None.
+  test_cmd:
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_get_default_value_from_baseparam_ellipsis
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_get_default_value_from_baseparam_undefined
+  bug_diff: |
+    --- a/fastopenapi/resolution/resolver.py
+    +++ b/fastopenapi/resolution/resolver.py
+    @@ -456,10 +456,7 @@
+         def _get_default_value(param: inspect.Parameter) -> Any:
+             """Get default value for parameter"""
+             if isinstance(param.default, BaseParam):
+    -            default_val = param.default.default
+    -            if default_val is ... or default_val is PydanticUndefined:
+    -                return None
+    -            return default_val
+    +            return param.default.default
+             elif param.default is not inspect.Parameter.empty:
+                 return param.default
+             return None
+- bug_id: planted/fastopenapi-11
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/resolution/resolver.py
+  buggy_function: ParameterResolver._process_string_constraints
+  bug_type: wrong_variable
+  description: 'max_length on a string parameter is enforced as a minimum length: short values are rejected
+    and long ones accepted.'
+  test_cmd:
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_process_string_constraints_max_len
+  - tests/resolution/test_parameter_resolver.py::TestParameterResolver::test_resolve_integration_complex_validation
+  bug_diff: "--- a/fastopenapi/resolution/resolver.py\n+++ b/fastopenapi/resolution/resolver.py\n@@ -515,7\
+    \ +515,7 @@\n         if constraint_type == \"MinLen\" and hasattr(constraint, \"min_length\"):\n\
+    \             field_kwargs[\"min_length\"] = constraint.min_length\n         elif constraint_type\
+    \ == \"MaxLen\" and hasattr(constraint, \"max_length\"):\n-            field_kwargs[\"max_length\"\
+    ] = constraint.max_length\n+            field_kwargs[\"min_length\"] = constraint.max_length\n \n\
+    \     @staticmethod\n     def _process_pattern_constraint(\n"
+- bug_id: planted/fastopenapi-12
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/errors/exceptions.py
+  buggy_function: APIError.to_response
+  bug_type: missing_check
+  description: 'Error responses that carry no details now include "details": null in the error object;
+    the key should be left out.'
+  test_cmd:
+  - tests/errors/test_exceptions.py::TestToResponse::test_structure_without_details
+  bug_diff: "--- a/fastopenapi/errors/exceptions.py\n+++ b/fastopenapi/errors/exceptions.py\n@@ -41,8\
+    \ +41,7 @@\n                 \"status\": self.status_code,\n             }\n         }\n-        if\
+    \ self.details:\n-            error_dict[\"error\"][\"details\"] = self.details\n+        error_dict[\"\
+    error\"][\"details\"] = self.details\n         return error_dict\n \n     @classmethod\n"
+- bug_id: planted/fastopenapi-13
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/errors/exceptions.py
+  buggy_function: APIError.from_exception
+  bug_type: wrong_comparison
+  description: Unhandled exceptions that become HTTP 500 return the exception's own text to the client
+    instead of the generic "Internal server error" message.
+  test_cmd:
+  - tests/errors/test_exceptions.py::TestFromException::test_5xx_message_is_generic
+  - tests/errors/test_exceptions.py::TestFromException::test_5xx_details_included_with_debug
+  - tests/errors/test_exceptions.py::TestFromException::test_attribute_error_name_not_used_as_message
+  bug_diff: "--- a/fastopenapi/errors/exceptions.py\n+++ b/fastopenapi/errors/exceptions.py\n@@ -72,7\
+    \ +72,7 @@\n         err_type = STATUS_TO_ERROR_TYPE.get(status, ErrorType.INTERNAL_SERVER_ERROR)\n\
+    \ \n         details = None\n-        if status >= HTTPStatus.INTERNAL_SERVER_ERROR:\n+        if\
+    \ status > HTTPStatus.INTERNAL_SERVER_ERROR:\n             message = (\n                 \"Internal\
+    \ server error\"\n                 if status == HTTPStatus.INTERNAL_SERVER_ERROR\n"
+- bug_id: planted/fastopenapi-14
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/errors/exceptions.py
+  buggy_function: APIError._extract_status
+  bug_type: missing_exception
+  description: An exception whose `code` attribute is an int that is not an HTTP status (e.g. an errno
+    such as 2) makes error handling crash with ValueError instead of producing a 500 response.
+  test_cmd:
+  - tests/errors/test_exceptions.py::TestFromException::test_non_http_int_code_falls_back_to_500
+  bug_diff: "--- a/fastopenapi/errors/exceptions.py\n+++ b/fastopenapi/errors/exceptions.py\n@@ -96,10\
+    \ +96,7 @@\n             # 'code' is not necessarily an HTTP status (errno, string codes),\n     \
+    \        # so only int values that map to a real status are trusted\n             if isinstance(value,\
+    \ int) and not isinstance(value, bool):\n-                try:\n-                    return HTTPStatus(value)\n\
+    -                except ValueError:\n-                    pass\n+                return HTTPStatus(value)\n\
+    \         return HTTPStatus.INTERNAL_SERVER_ERROR\n \n     @staticmethod\n"
+- bug_id: planted/fastopenapi-15
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/core/dependency_resolver.py
+  buggy_function: DependencyResolver._make_cache_key
+  bug_type: missing_case
+  description: A Security dependency used twice in one request with different scopes runs only once; the
+    second use silently gets the first result, so its scope check is skipped.
+  test_cmd:
+  - tests/core/test_dependency_resolver.py::TestDependencyResolver::test_cache_key_includes_scopes
+  - tests/core/test_dependency_resolver.py::TestSecurityScopesCacheKey::test_different_scopes_not_shared
+  - tests/core/test_dependency_resolver.py::TestSecurityScopesCacheKey::test_different_scopes_not_shared_async
+  bug_diff: "--- a/fastopenapi/core/dependency_resolver.py\n+++ b/fastopenapi/core/dependency_resolver.py\n\
+    @@ -677,8 +677,7 @@\n         Scopes are part of the key: the same Security dependency requested\n\
+    \         with different scopes must be executed once per scope set.\n         \"\"\"\n-        scopes\
+    \ = tuple(sorted(security_scopes.scopes)) if security_scopes else ()\n-        return (id(dependency_func),\
+    \ id(request_data), scopes)\n+        return (id(dependency_func), id(request_data), ())\n \n    \
+    \ def _get_request_cache(self, request_data: RequestData) -> dict[str, Any]:\n         \"\"\"Get cache\
+    \ dictionary for current request\"\"\"\n"
+- bug_id: planted/fastopenapi-16
+  project: fastopenapi
+  repo_url: https://github.com/mr-fatalyst/fastopenapi
+  commit: 8e5f6e8f0a7229ccb0047d6ae355750fddbe0869
+  buggy_file: fastopenapi/core/dependency_resolver.py
+  buggy_function: DependencyResolver._resolving_guard
+  bug_type: missing_statement
+  description: Using the same dependency twice in one request raises a circular-dependency error although
+    there is no cycle.
+  test_cmd:
+  - tests/core/test_dependency_resolver.py::TestDependencyResolver::test_resolving_guard_context_manager
+  - tests/core/test_dependency_resolver.py::TestSecurityScopesCacheKey::test_different_scopes_not_shared
+  - tests/core/test_dependency_resolver.py::TestSecurityScopesCacheKey::test_different_scopes_not_shared_async
+  bug_diff: "--- a/fastopenapi/core/dependency_resolver.py\n+++ b/fastopenapi/core/dependency_resolver.py\n\
+    @@ -719,10 +719,7 @@\n                 f\"{dependency_func.__name__} -> ... -> {dependency_func.__name__}\"\
+    \n             )\n         resolving.add(dependency_func)\n-        try:\n-            yield\n-  \
+    \      finally:\n-            resolving.discard(dependency_func)\n+        yield\n \n     def _get_signature(\n\
+    \         self, func: Callable[..., Any]\n"

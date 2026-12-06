@@ -31,6 +31,14 @@ API_MODEL = _env("API_MODEL", "claude-opus-5-5")
 API_EFFORT = _env("API_EFFORT", "medium")
 LLM_TIMEOUT_S = int(_env("LLM_TIMEOUT", "600"))
 
+# Docker sandbox (nivaran/sandbox.py)
+SANDBOX_IMAGE = _env("SANDBOX_IMAGE", "nivaran-sandbox:3.14")
+SANDBOX_CPUS = _env("SANDBOX_CPUS", "2")
+SANDBOX_MEMORY = _env("SANDBOX_MEMORY", "2g")
+SANDBOX_PIDS = int(_env("SANDBOX_PIDS", "256"))
+# "1": run every test run (benchmarks too) in Docker, not only uploads and snippets.
+SANDBOX_ALL = _env("SANDBOX_ALL", "0") == "1"
+
 # Retrieval
 # Embedding backend: "ollama" (default; no PyTorch needed) or "sentence-transformers"
 # (the spec's jina model; blocked by Windows Smart App Control on the dev machine).
@@ -50,3 +58,8 @@ CACHE_DIR = Path(_env("CACHE_DIR", str(ROOT / ".nivaran_cache")))
 def api_key() -> str | None:
     """The API key, read only from NIVARAN_API_KEY. Never log or store it."""
     return os.environ.get("NIVARAN_API_KEY") or None
+
+
+def app_password() -> str | None:
+    """Web-app password, read only from NIVARAN_APP_PASSWORD. Never log or store it."""
+    return os.environ.get("NIVARAN_APP_PASSWORD") or None

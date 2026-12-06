@@ -3,6 +3,7 @@ and fallback to the fixed pipeline (spec 11.10). No agent framework is used."""
 
 from __future__ import annotations
 
+import json
 import time
 
 from .. import config
@@ -30,6 +31,10 @@ def truncate(text: str, limit: int = OBS_LIMIT, tail: int = OBS_TAIL) -> str:
         return text
     head = limit - tail - len(SEP)
     return text[:head] + SEP + text[-tail:]
+
+
+# An identical tool call (same arguments, same patch) this many times ends the agent.
+REPEAT_LIMIT = 3
 
 
 class DebugAgent:
@@ -87,6 +92,7 @@ class DebugAgent:
         """The ReAct loop. True when a patch passed the tests and was accepted."""
         messages = self._first_messages(bug, failure, tools)
         invalid_streak, rejects = 0, 0
+        seen: dict[str, list[int]] = {}  # identical (tool, args, patch) -> step indexes
         for i in range(self.max_steps):
             resp = self.llm.complete(messages, json_mode=True)
             result.count(resp)
@@ -102,7 +108,20 @@ class DebugAgent:
                     obs, done, rejects = self._finish(bug, tools, result, args.explanation,
                                                       rejects)
                 else:
+                    key = json.dumps([call.tool, step.args, tools.diff], sort_keys=True,
+                                     default=str)
+                    seen.setdefault(key, []).append(i)
                     obs = tools.dispatch(call.tool, step.args)
+                    if len(seen[key]) >= REPEAT_LIMIT:
+                        step.observation = truncate(obs)
+                        result.agent_steps.append(step)
+                        self.emit("step", {"step": step})
+                        result.error = (f"repeated the same {call.tool} call "
+                                        f"{REPEAT_LIMIT} times without progress")
+                        return False
+                    if len(seen[key]) > 1:
+                        obs = prompts.REPEAT_WARNING.format(
+                            tool=call.tool, step=seen[key][0] + 1) + "\n\n" + obs
             except InvalidCall as e:
                 invalid_streak += 1
                 obs = f"Error: {e}. Answer with one valid JSON tool call."
@@ -147,12 +166,8 @@ class DebugAgent:
     def _fallback(self, bug: Bug, result: RepairResult) -> None:
         """Run the fixed pipeline (hybrid retrieval, 1 feedback round); mark fallback."""
         self.emit("fallback", {"reason": result.error})
-        try:
-            fb = repair(bug, Hybrid(use_vectors=self.use_vectors), self.llm, 1,
-                        config_name=result.config_name, on_event=self.emit)
-        except Exception:
-            fb = repair(bug, Hybrid(use_vectors=False), self.llm, 1,
-                        config_name=result.config_name, on_event=self.emit)
+        fb = repair(bug, Hybrid(use_vectors=self.use_vectors), self.llm, 1,
+                    config_name=result.config_name, on_event=self.emit)
         result.fallback = True
         result.agent_error = result.error
         result.status, result.final_diff, result.target = fb.status, fb.final_diff, fb.target

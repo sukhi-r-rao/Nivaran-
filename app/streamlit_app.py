@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from components import agent_trace
+from components import agent_trace, auth
 from components.ui import (
     benchmark_bug_ids,
     get_bug,
@@ -19,6 +19,7 @@ from components.ui import (
 )
 
 st.set_page_config(page_title="Nivaran · Repair", page_icon="🩹", layout="wide")
+auth.gate()
 
 RETRIEVERS = {"Hybrid": "hybrid", "Plain RAG": "plain_rag", "Whole file": "whole_file",
               "None": "none"}
@@ -60,23 +61,24 @@ def build_bug(s: dict):
     """The Bug to repair, or None after showing why not."""
     if s["source"] == "Benchmark bug":
         return get_bug(s["bug_id"]) if s.get("bug_id") else None
-    from nivaran.datasets.upload import UploadError, bug_from_upload
-    from nivaran.runner import DockerRunner
+    from nivaran.datasets.upload import UploadError, bug_from_upload, sandbox_upload
+    from nivaran.sandbox import SandboxUnavailable
     if s.get("upload") is None:
         st.error("Choose a .zip file to upload.")
         return None
     try:
         bug = bug_from_upload(s["upload"].getvalue(), s.get("description", ""),
                               s.get("test_cmd", "pytest"))
-    except UploadError as e:
+        with st.spinner("Preparing the Docker sandbox (first time: builds the image)…"):
+            sandbox_upload(bug)
+    except (UploadError, SandboxUnavailable) as e:
         st.error(str(e))
         return None
-    if DockerRunner.available():
-        bug.meta["docker_image"] = "nivaran-base:3.11"
-        st.info("Tests of the uploaded project run in Docker (--network none).")
-    else:
-        st.warning("Docker is not available, so the uploaded project's tests run directly on "
-                   "this machine (in a temporary copy).")
+    except RuntimeError as e:
+        st.error(f"Could not prepare the sandbox: {e}")
+        return None
+    st.info("The uploaded project's tests run in the Docker sandbox: no network, limited "
+            "CPU and memory.")
     return bug
 
 

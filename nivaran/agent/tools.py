@@ -3,18 +3,16 @@ project plus at most one patched function."""
 
 from __future__ import annotations
 
-import os
-import sys
 import tempfile
 from pathlib import Path
 
-from .. import config
+from .. import config, sandbox
 from ..datasets.base import Bug
 from ..indexing.chunker import chunk_file
 from ..patching.apply import apply_patch
 from ..patching.extract import ParseError, extract_function
 from ..retrieval.hybrid import Hybrid
-from ..runner import PASS, TestResult, make_workdir, run_process, run_tests, write_files
+from ..runner import PASS, TestResult, make_workdir, run_tests, write_files
 from ..types import Chunk
 
 TEST_CHARS, SNIPPET_CHARS = 2500, 2000
@@ -97,20 +95,22 @@ class AgentTools:
                 f"errors: {res.errors}\n" + (f"first failure:\n{first}" if first else ""))
 
     def run_snippet(self, code: str) -> str:
-        """Run Python code in a temp copy of the working copy (10 s timeout)."""
+        """Run Python code against the working copy, in the Docker sandbox (10 s timeout).
+
+        Model-written code never runs on the host: without Docker this tool is refused.
+        """
+        if not sandbox.available():
+            raise ToolError("run_snippet is unavailable because the Docker sandbox is not "
+                            "running. Use read_function, search_code or run_tests instead.")
         with tempfile.TemporaryDirectory(prefix="nivaran_snip_") as tmp:
             work = make_workdir(Path(self.bug.project_dir), Path(tmp))
             files = {"_nivaran_snippet.py": code}
             if self.target is not None and self.new_text is not None:
                 files[self.target.file] = self.new_text
             write_files(work, files)
-            env = {**os.environ, "PYTHONPATH": str(work), "PYTHONDONTWRITEBYTECODE": "1",
-                   "PYTHONIOENCODING": "utf-8",
-                   # Discourage network use: point proxies at a closed port.
-                   "HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9",
-                   "NO_PROXY": ""}
-            rc, out, timed_out, _ = run_process([sys.executable, "_nivaran_snippet.py"],
-                                                work, config.SNIPPET_TIMEOUT_S, env)
+            rc, out, timed_out = sandbox.run_python(work, "_nivaran_snippet.py",
+                                                    sandbox.image_for(self.bug),
+                                                    config.SNIPPET_TIMEOUT_S)
         if timed_out:
             return f"timeout after {config.SNIPPET_TIMEOUT_S}s\n{out[-SNIPPET_CHARS:]}"
         return f"exit code: {rc}\noutput:\n{out[-SNIPPET_CHARS:]}"

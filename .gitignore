@@ -22,3 +22,7 @@ results/logs/
 results/metrics/
 results/charts/
 results/reviews/
+
+results/archive/
+results/app_runs/
+*.egg-info/

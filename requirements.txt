@@ -1,16 +1,12 @@
-# Nivaran — pinned versions (tested on Python 3.14, Windows 11; works on 3.10-3.13 too)
+# Nivaran — pinned runtime + test dependencies (Python 3.10+; developed on 3.14).
+# Optional heavy embedding backend (PyTorch): requirements-embeddings.txt
 # Testing
 pytest==9.2.0
 pytest-timeout==2.4.0
-# Indexing / retrieval
+# Indexing / retrieval (embeddings come from Ollama by default)
 tree-sitter==0.27.0
 tree-sitter-python==0.25.0
 rank-bm25==0.2.2
-sentence-transformers==6.3.0
-transformers==5.26.0
-torch==2.15.0
-einops==0.8.2
-faiss-cpu==1.16.1
 numpy==2.5.5
 # LLMs
 requests==2.34.2

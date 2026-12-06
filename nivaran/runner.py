@@ -190,8 +190,9 @@ def run_tests(
     bug.buggy_file. extra_tests is {relative_path: text} of additional test files,
     written into the temp copy and appended to the pytest arguments.
     """
-    if bug.meta.get("docker_image"):
-        return DockerRunner(bug.meta["docker_image"]).run_tests(
+    if bug.meta.get("docker_image") or config.SANDBOX_ALL:
+        from . import sandbox
+        return DockerRunner(sandbox.image_for(bug)).run_tests(
             bug, candidate_src, extra_tests, timeout_s, per_test_timeout_s, target_file)
     with tempfile.TemporaryDirectory(prefix="nivaran_") as tmp:
         work = make_workdir(Path(bug.project_dir), Path(tmp))
@@ -223,13 +224,8 @@ class DockerRunner:
     @staticmethod
     def available() -> bool:
         """True when the docker CLI exists and the daemon answers."""
-        if shutil.which("docker") is None:
-            return False
-        try:
-            r = subprocess.run(["docker", "info"], capture_output=True, timeout=20)
-        except (OSError, subprocess.TimeoutExpired):
-            return False
-        return r.returncode == 0
+        from . import sandbox
+        return sandbox.available()
 
     def run_tests(
         self,
@@ -251,11 +247,8 @@ class DockerRunner:
             inner = [self.python, "-m", "pytest", "-q", "-p", "no:cacheprovider",
                      f"--timeout={per_test_timeout_s}", "--junitxml=/work/.nivaran_report.xml",
                      *bug.test_cmd, *(extra_tests or {})]
-            cmd = ["docker", "run", "--rm", "--name", name, "--network", "none",
-                   "-v", f"{work.resolve()}:/work", "-w", "/work",
-                   "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", "PYTHONHASHSEED=0",
-                   "-e", "PYTHONPATH=/work",
-                   self.image, *inner]
+            from . import sandbox
+            cmd = [*sandbox.docker_run_args(self.image, work, name), *inner]
             rc, out, timed_out, duration = run_process(cmd, work, timeout_s + 30)
             if timed_out:
                 subprocess.run(["docker", "kill", name], capture_output=True, check=False)
