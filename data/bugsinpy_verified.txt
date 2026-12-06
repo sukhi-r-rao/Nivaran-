@@ -1,0 +1,3 @@
+bugsinpy/thefuck-1
+bugsinpy/thefuck-2
+bugsinpy/thefuck-22

@@ -1,1 +1,41 @@
-[]
+- bug_id: bugsinpy/thefuck-1
+  project: thefuck
+  bug_number: 1
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7
+  project_dir: data/bugsinpy/projects/thefuck-1
+  buggy_file: thefuck/rules/pip_unknown_command.py
+  fixed_file: data/bugsinpy/fixed/thefuck-1/pip_unknown_command.py
+  buggy_function: get_new_command
+  test_cmd:
+  - tests/rules/test_pip_unknown_command.py::test_get_new_command
+  description: 'The behaviour checked by `test_get_new_command` is wrong: it fails
+    with IndexError: list index out of range'
+- bug_id: bugsinpy/thefuck-2
+  project: thefuck
+  bug_number: 2
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7
+  project_dir: data/bugsinpy/projects/thefuck-2
+  buggy_file: thefuck/utils.py
+  fixed_file: data/bugsinpy/fixed/thefuck-2/utils.py
+  buggy_function: get_all_executables
+  test_cmd:
+  - tests/test_utils.py::test_get_all_executables_pathsep
+  description: 'The behaviour checked by `test_get_all_executables_pathsep` is wrong:
+    it fails with AssertionError: ''Path'' does not contain all of (call(''C:\\\\foo''),
+    call(''C:\\\\bar''), call(''C:\\\\baz''), call(''C:\\\\foo\\\\bar'')) in its call
+    list, found [call(''C''), call().iterdir(), call().iterdir('
+- bug_id: bugsinpy/thefuck-22
+  project: thefuck
+  bug_number: 22
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7
+  project_dir: data/bugsinpy/projects/thefuck-22
+  buggy_file: thefuck/types.py
+  fixed_file: data/bugsinpy/fixed/thefuck-22/types.py
+  buggy_function: SortedCorrectedCommandsSequence._realise
+  test_cmd:
+  - tests/test_types.py::TestSortedCorrectedCommandsSequence::test_with_blank
+  description: 'The behaviour checked by `test_with_blank` is wrong: it fails with
+    IndexError: list index out of range'
