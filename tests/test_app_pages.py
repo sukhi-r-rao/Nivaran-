@@ -109,3 +109,16 @@ def test_compare_page_renders(app_env):
     assert not at.exception
     assert at.selectbox[0].value == "quixbugs/gcd"
     assert {b.label for b in at.button} >= {"Load from experiment logs", "Run both now"}
+
+
+def test_repair_page_shows_cancelled_job(app_env):
+    import threading
+    gate = threading.Event()
+    first = app_env.submit("a", {}, lambda emit: gate.wait(5) and {"status": "pass"})
+    second = app_env.submit("quixbugs/gcd", {"mode": "Pipeline"}, lambda emit: None)
+    app_env.cancel(second.id)
+    gate.set()
+    app_env.wait(first.id)
+    at = run_app("views/repair.py", job_id=second.id)
+    assert not at.exception
+    assert any("cancelled" in i.value for i in at.info)

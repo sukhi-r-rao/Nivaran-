@@ -103,6 +103,10 @@ if q.result_object(job.id) is not None and b1.button("Open full view in Repair",
                                                       icon=":material/open_in_new:"):
     st.session_state["job_id"] = job.id
     st.switch_page("views/repair.py")
-if not job.active and b2.button("Delete from history", icon=":material/delete:"):
+if job.active:
+    if b2.button("Cancel", icon=":material/cancel:", disabled=q.cancel_requested(job.id)):
+        q.cancel(job.id)
+        st.rerun()
+elif b2.button("Delete from history", icon=":material/delete:"):
     q.delete(job.id)
     st.rerun()

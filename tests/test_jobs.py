@@ -3,7 +3,7 @@
 import json
 import threading
 
-from nivaran.jobs import DONE, FAILED, INTERRUPTED, QUEUED, JobQueue
+from nivaran.jobs import CANCELLED, DONE, FAILED, INTERRUPTED, QUEUED, JobQueue
 from nivaran.types import RepairResult
 
 
@@ -71,3 +71,37 @@ def test_live_events_and_result_object_kept_in_memory(tmp_path):
     assert q.live_events(job.id) == [("custom", {"obj": marker})]
     assert q.result_object(job.id).status == "fail"
     assert JobQueue(tmp_path).live_events(job.id) == []  # not persisted
+
+
+def test_cancel_queued_job_never_runs(tmp_path):
+    q = JobQueue(tmp_path, workers=1)
+    gate, ran = threading.Event(), []
+    first = q.submit("first", {}, lambda emit: gate.wait(5) and {"status": "pass"})
+    second = q.submit("second", {}, lambda emit: ran.append(1))
+    assert q.cancel(second.id) and q.get(second.id).status == CANCELLED
+    gate.set()
+    q.wait(first.id)
+    q.wait(second.id)
+    assert ran == [] and q.get(second.id).status == CANCELLED
+    assert not q.cancel(first.id)  # already finished
+
+
+def test_cancel_running_job_stops_at_next_event(tmp_path):
+    q = JobQueue(tmp_path)
+    started, go_on, after = threading.Event(), threading.Event(), []
+
+    def work(emit):
+        emit("step", {})
+        started.set()
+        go_on.wait(5)
+        emit("step", {})          # raises once cancelled
+        after.append(1)
+
+    job = q.submit("long", {}, work)
+    started.wait(5)
+    assert q.cancel(job.id) and q.cancel_requested(job.id)
+    go_on.set()
+    done = q.wait(job.id)
+    assert done.status == CANCELLED and after == []
+    assert json.loads((tmp_path / f"{job.id}.json").read_text(encoding="utf-8"))[
+        "status"] == CANCELLED

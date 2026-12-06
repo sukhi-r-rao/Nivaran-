@@ -61,7 +61,8 @@ class DebugAgent:
         extra: dict[str, str] = {}
         if self.agent_plus:
             self.emit("test_writer", {"status": "running"})
-            text, resp, tres = write_repro_test(bug, failure, index, self.llm)
+            text, resp, tres = write_repro_test(bug, failure, index, self.llm,
+                                                 self.use_vectors)
             result.count(resp)
             result.repro_test = text
             if text:

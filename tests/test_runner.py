@@ -8,7 +8,11 @@ from nivaran.runner import ERROR, FAIL, PASS, TIMEOUT, run_tests
 
 @pytest.fixture(scope="module")
 def gcd():
-    return next(b for b in quixbugs.load() if b.bug_id == "quixbugs/gcd")
+    try:
+        bugs = quixbugs.load()
+    except FileNotFoundError as e:  # CI fetches QuixBugs first, so this never skips there
+        pytest.skip(str(e))
+    return next(b for b in bugs if b.bug_id == "quixbugs/gcd")
 
 
 def test_buggy_fails(gcd):

@@ -48,10 +48,11 @@ def is_kept(result: TestResult) -> bool:
         or "assert " in text.split("\n", 1)[0]
 
 
-def write_repro_test(bug: Bug, failure: TestResult, index, llm: LLM
+def write_repro_test(bug: Bug, failure: TestResult, index, llm: LLM,
+                     use_vectors: bool = True
                      ) -> tuple[str | None, LLMResponse, TestResult | None]:
     """(kept test text or None, the LLM response, the test result on buggy code)."""
-    ret = Hybrid(top_k=3).retrieve(bug, failure, index)
+    ret = Hybrid(top_k=3, use_vectors=use_vectors).retrieve(bug, failure, index)
     test_file, test_src = failing_test_source(bug)
     msgs = [{"role": "system", "content": prompts.TEST_WRITER_SYSTEM},
             {"role": "user", "content": prompts.TEST_WRITER_USER.format(

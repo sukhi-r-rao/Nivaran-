@@ -109,3 +109,15 @@ def test_same_call_after_new_patch_is_not_a_repeat(calc_bug):
                           call("finish", explanation="operator")])
     assert r.status == "pass" and not r.fallback
     assert not any(s.observation.startswith("Warning") for s in r.agent_steps)
+
+
+def test_search_failure_is_reported_not_silently_degraded(calc_bug, monkeypatch):
+    from nivaran.agent.tools import AgentTools, ToolError
+    from nivaran.retrieval.hybrid import Hybrid
+
+    def broken(self, *a, **k):
+        raise OSError("embedding server unreachable")
+    monkeypatch.setattr(Hybrid, "rank", broken)
+    tools = AgentTools(calc_bug, None, None)
+    with pytest.raises(ToolError, match="search_code failed: OSError"):
+        tools.search_code("add")

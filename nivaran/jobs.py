@@ -25,9 +25,14 @@ from typing import Any
 from . import config
 
 QUEUED, RUNNING, DONE, FAILED, INTERRUPTED = "queued", "running", "done", "failed", "interrupted"
+CANCELLED = "cancelled"
 MAX_EVENTS = 200
 
 Work = Callable[[Callable[[str, dict], None]], Any]   # work(emit) -> RepairResult
+
+
+class JobCancelled(Exception):
+    """Raised inside a job's emit() once the job was cancelled."""
 
 
 @dataclass
@@ -75,6 +80,7 @@ class JobQueue:
         self._jobs: dict[str, Job] = {}
         self._live: dict[str, list[tuple[str, dict]]] = {}
         self._objects: dict[str, Any] = {}
+        self._cancel: dict[str, threading.Event] = {}
         self._load()
 
     # ------------------------------------------------------------- persistence
@@ -106,6 +112,7 @@ class JobQueue:
         with self._lock:
             self._jobs[job.id] = job
             self._live[job.id] = []
+            self._cancel[job.id] = threading.Event()
             self._save(job)
         self._pool.submit(self._run, job, work)
         return job
@@ -128,6 +135,30 @@ class JobQueue:
                 return 0
             return sum(1 for j in self._jobs.values()
                        if j.active and j.created < job.created)
+
+    def cancel(self, job_id: str) -> bool:
+        """Ask a queued or running job to stop.
+
+        A queued job never starts. A running job stops at its next progress event (after
+        the current model call or test run), since a Python thread cannot be killed safely.
+        Returns False when the job is unknown or already finished.
+        """
+        with self._lock:
+            job = self._jobs.get(job_id)
+            ev = self._cancel.get(job_id)
+            if job is None or ev is None or not job.active:
+                return False
+            ev.set()
+            if job.status == QUEUED:
+                job.status, job.error = CANCELLED, "cancelled before it started"
+                job.finished = time.time()
+                self._save(job)
+            return True
+
+    def cancel_requested(self, job_id: str) -> bool:
+        with self._lock:
+            ev = self._cancel.get(job_id)
+            return bool(ev and ev.is_set())
 
     def live_events(self, job_id: str) -> list[tuple[str, dict]]:
         """The raw (event, data) pairs of a job run by this process (empty otherwise)."""
@@ -163,11 +194,16 @@ class JobQueue:
 
     # ------------------------------------------------------------- worker
     def _run(self, job: Job, work: Work) -> None:
+        cancel = self._cancel.get(job.id) or threading.Event()
         with self._lock:
+            if job.status == CANCELLED:
+                return
             job.status, job.started = RUNNING, time.time()
             self._save(job)
 
         def emit(event: str, data: dict) -> None:
+            if cancel.is_set():
+                raise JobCancelled
             with self._lock:
                 self._live.setdefault(job.id, []).append((event, data))
                 if len(job.events) < MAX_EVENTS:
@@ -180,6 +216,9 @@ class JobQueue:
                 job.result = res.to_dict() if hasattr(res, "to_dict") else res
                 self._objects[job.id] = res
                 job.status = DONE
+        except JobCancelled:
+            with self._lock:
+                job.status, job.error = CANCELLED, "cancelled while running"
         except Exception as e:
             with self._lock:
                 job.status = FAILED

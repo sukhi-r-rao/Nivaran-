@@ -51,10 +51,23 @@ def sh(*cmd: str, cwd: Path | None = None, check: bool = True) -> str:
     return r.stdout
 
 
+def read_text_any(path: Path) -> str:
+    """Text of a BugsInPy metadata file: UTF-16 (with BOM) or UTF-8, CRLF normalised.
+
+    Several BugsInPy requirements.txt files are saved as UTF-16 by Windows tools.
+    """
+    data = path.read_bytes()
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        text = data.decode("utf-16")
+    else:
+        text = data.decode("utf-8-sig", errors="replace")
+    return text.replace("\r\n", "\n")
+
+
 def read_info(path: Path) -> dict:
     """Parse key="value" lines of bug.info / project.info."""
     info = {}
-    for ln in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    for ln in read_text_any(path).splitlines():
         m = re.match(r'\s*(\w+)\s*=\s*"?(.*?)"?\s*$', ln)
         if m:
             info[m.group(1)] = m.group(2)
@@ -135,12 +148,26 @@ def build_image(project: str, pyver: str, requirements: Path) -> str:
     if sh("docker", "images", "-q", tag, check=False).strip():
         return tag
     with tempfile.TemporaryDirectory() as tmp:
-        req = requirements.read_text(encoding="utf-8") if requirements.exists() else ""
-        Path(tmp, "requirements.txt").write_text(req, encoding="utf-8")
+        req = read_text_any(requirements) if requirements.exists() else ""
+        Path(tmp, "requirements.txt").write_text(req, encoding="utf-8", newline="\n")
+        # One package at a time: an old pin that no longer installs must not block the
+        # others. Failures are recorded in /tmp/pip_failed.txt inside the image and printed.
         Path(tmp, "Dockerfile").write_text(
             f"FROM {base}\nCOPY requirements.txt /tmp/req.txt\n"
-            "RUN pip install -r /tmp/req.txt || true\n", encoding="utf-8")
+            "RUN touch /tmp/pip_failed.txt && "
+            "grep -vE '^[[:space:]]*(#|$|-e )' /tmp/req.txt | while read -r pkg; do "
+            'pip install "$pkg" >/dev/null 2>&1 || echo "$pkg" >> /tmp/pip_failed.txt; '
+            "done\n"
+            # The project may pin an old pytest; pick a pytest-timeout that works with it.
+            "RUN V=$(python -c 'import pytest; print(pytest.__version__)') && "
+            "pip uninstall -y -q pytest-timeout && "
+            'pip install -q "pytest==$V" pytest-timeout\n',
+            encoding="utf-8", newline="\n")
         sh("docker", "build", "-t", tag, tmp)
+        failed = sh("docker", "run", "--rm", tag, "cat", "/tmp/pip_failed.txt",
+                    check=False).split()
+        if failed:
+            print(f"  {tag}: could not install {', '.join(failed)}")
     return tag
 
 
@@ -154,7 +181,7 @@ def describe(result_text: str, test: str) -> str:
 def process_bug(project: str, n: str, repo: Path, bdir: Path) -> dict | None:
     """Select, extract, dockerize and verify one bug; None if it is not usable."""
     info = read_info(bdir / "bug.info")
-    patch = (bdir / "bug_patch.txt").read_text(encoding="utf-8", errors="replace")
+    patch = read_text_any(bdir / "bug_patch.txt")
     files = [f for f in patch_files(patch) if f.endswith(".py") and not is_test_file(f)]
     if len(files) != 1 or len(patch_files(patch)) != 1:
         return None
@@ -163,7 +190,15 @@ def process_bug(project: str, n: str, repo: Path, bdir: Path) -> dict | None:
     proj = BASE / "projects" / bug_key
     if not proj.exists():
         extract_commit(repo, info["buggy_commit_id"], proj)
-    src = (proj / rel).read_text(encoding="utf-8", errors="replace")
+        # As BugsInPy's own checkout does: buggy source, but the fixed commit's version
+        # of the bug's test files (the failing test is usually added by the fix).
+        for test_file in filter(None, info.get("test_file", "").split(";")):
+            text = sh("git", "-C", str(repo), "show",
+                      f"{info['fixed_commit_id']}:{test_file.strip()}", check=False)
+            if text:
+                (proj / test_file.strip()).parent.mkdir(parents=True, exist_ok=True)
+                (proj / test_file.strip()).write_text(text, encoding="utf-8", newline="\n")
+    src =(proj / rel).read_text(encoding="utf-8", errors="replace")
     funcs = {c.qualname for c in chunk_file(rel, src) if c.kind in ("function", "method")
              for ln in changed_lines(patch) if c.start_line <= ln <= c.end_line}
     if len(funcs) != 1:
@@ -172,7 +207,7 @@ def process_bug(project: str, n: str, repo: Path, bdir: Path) -> dict | None:
     fixed.parent.mkdir(parents=True, exist_ok=True)
     fixed.write_text(sh("git", "-C", str(repo), "show", f"{info['fixed_commit_id']}:{rel}"),
                      encoding="utf-8")
-    test_cmd = to_pytest_args((bdir / "run_test.sh").read_text(encoding="utf-8"))
+    test_cmd = to_pytest_args(read_text_any(bdir / "run_test.sh"))
     if not test_cmd:
         return None
     image = build_image(project, info.get("python_version", "3.8"), bdir / "requirements.txt")

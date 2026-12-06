@@ -45,3 +45,69 @@ def test_snippet_runs_in_container_without_network(calc_bug):
     assert "exit code: 0" in out and "-1" in out
     net = tools.run_snippet("import socket\nsocket.create_connection(('1.1.1.1', 53), 3)")
     assert "exit code: 0" not in net
+
+
+@pytest.fixture
+def docker_work(tmp_path):
+    if not sandbox.available():
+        pytest.skip("Docker is not running")
+    sandbox.ensure_sandbox_image()
+    return tmp_path
+
+
+def run_in_sandbox(work, code: str, timeout_s: int = 20):
+    (work / "probe.py").write_text(code, encoding="utf-8")
+    return sandbox.run_python(work, "probe.py", config.SANDBOX_IMAGE, timeout_s)
+
+
+@pytest.mark.slow
+def test_container_is_not_root_and_has_no_capabilities(docker_work):
+    rc, out, _ = run_in_sandbox(docker_work, (
+        "import os\nprint('uid', os.getuid())\n"
+        "print([l for l in open('/proc/self/status') if l.startswith('CapEff')][0])"))
+    assert rc == 0 and "uid 0" not in out
+    assert "CapEff:\t0000000000000000" in out
+
+
+@pytest.mark.slow
+def test_root_filesystem_is_read_only_but_work_and_tmp_are_writable(docker_work):
+    rc, out, _ = run_in_sandbox(docker_work, (
+        "import pathlib\n"
+        "for p in ('/etc/evil', '/usr/evil', '/tmp/ok', '/work/ok'):\n"
+        "    try:\n        pathlib.Path(p).write_text('x'); print(p, 'WRITE')\n"
+        "    except OSError as e:\n        print(p, 'DENIED')\n"))
+    assert rc == 0
+    assert "/etc/evil DENIED" in out and "/usr/evil DENIED" in out
+    assert "/tmp/ok WRITE" in out and "/work/ok WRITE" in out
+
+
+@pytest.mark.slow
+def test_no_network_at_all(docker_work):
+    rc, out, _ = run_in_sandbox(docker_work, (
+        "import socket\n"
+        "print([n for _, n in socket.if_nameindex()])\n"
+        "try:\n    socket.getaddrinfo('pypi.org', 443); print('DNS OK')\n"
+        "except OSError:\n    print('DNS BLOCKED')\n"))
+    assert rc == 0 and "DNS BLOCKED" in out and "eth0" not in out
+
+
+@pytest.mark.slow
+def test_endless_loop_is_killed_by_the_time_limit(docker_work):
+    _, _, timed_out = run_in_sandbox(docker_work, "while True:\n    pass\n", timeout_s=3)
+    assert timed_out
+
+
+@pytest.mark.slow
+def test_fork_bomb_is_contained_by_pids_limit(docker_work):
+    _, out, _ = run_in_sandbox(docker_work, (
+        "import os\nn = 0\n"
+        "try:\n"
+        "    while n < 5000:\n"
+        "        pid = os.fork()\n"
+        "        if pid == 0:\n            import time; time.sleep(30); os._exit(0)\n"
+        "        n += 1\n"
+        "except OSError:\n    pass\n"
+        "print('forked', n)\n"
+        "os._exit(0)\n"), timeout_s=15)
+    forked = int(out.split("forked")[-1].split()[0]) if "forked" in out else 0
+    assert forked < config.SANDBOX_PIDS

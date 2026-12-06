@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=75"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "nivaran"
 version = "1.0.0"
 description = "An agentic RAG framework for test-verified bug repair in Python"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "sukhi-r-rao" }]
 keywords = ["program repair", "RAG", "LLM", "agents", "testing"]

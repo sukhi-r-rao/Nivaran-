@@ -60,9 +60,9 @@ class AgentTools:
         retr = Hybrid(top_k=k, use_vectors=self.use_vectors)
         try:
             hits = retr.rank(self.bug, self.failure, self.index, query)[:k]
-        except Exception:
-            retr.use_vectors = False
-            hits = retr.rank(self.bug, self.failure, self.index, query)[:k]
+        except (OSError, RuntimeError, ValueError) as e:
+            # No silent fallback to BM25-only: that would change the B5/B5+ signal.
+            raise ToolError(f"search_code failed: {type(e).__name__}: {e}") from e
         if not hits:
             return "No matching functions."
         out = []

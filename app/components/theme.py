@@ -76,7 +76,7 @@ CSS = f"""
 
 STATUS_COLORS = {"pass": GREEN, "done": GREEN, "fail": RED, "failed": RED, "error": "#6b7280",
                  "timeout": ORANGE, "running": BLUE, "queued": "#6b7280",
-                 "interrupted": ORANGE}
+                 "interrupted": ORANGE, "cancelled": "#6b7280"}
 
 
 def apply() -> None:

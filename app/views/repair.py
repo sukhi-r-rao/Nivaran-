@@ -113,6 +113,12 @@ def _header(job) -> None:
                    f"{time.time() - (job.started or time.time()):.0f}s · {last}. "
                    "You can leave this page; the repair keeps running and appears in "
                    "History.")
+    if q.cancel_requested(job.id):
+        st.warning("Cancelling: the repair stops after the current model call or test "
+                   "run.", icon=":material/cancel:")
+    elif st.button("Cancel repair", icon=":material/cancel:", key=f"cancel_{job.id}"):
+        q.cancel(job.id)
+        st.rerun(scope="fragment")
 
 
 @st.fragment(run_every=1.0)
@@ -139,6 +145,9 @@ def show_finished(job) -> None:
         return
     if job.status == "interrupted":
         st.warning("The app stopped before this repair finished. Run it again.")
+        return
+    if job.status == "cancelled":
+        st.info(f"Repair cancelled ({job.error}).", icon=":material/cancel:")
         return
     if res is None:
         st.info("This repair ran before the app restarted; its summary is in History.")

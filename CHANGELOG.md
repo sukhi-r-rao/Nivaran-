@@ -5,6 +5,10 @@ All notable changes. Dates are YYYY-MM-DD.
 ## Unreleased
 
 ### Added
+- MIT license.
+- Cancel button for repairs (queued jobs never start; running jobs stop at the next step).
+- Sandbox break-out tests on real Docker: non-root with no capabilities, read-only root,
+  no network or DNS, endless loops killed, fork bombs held by the process limit.
 - Web app front end: Home landing page with live numbers from this machine, a History page,
   shared navigation with status lights (local model, Docker sandbox, API key), light and
   dark themes.
@@ -15,6 +19,13 @@ All notable changes. Dates are YYYY-MM-DD.
 - `.gitattributes` (LF everywhere), pre-commit hooks, CONTRIBUTING.md.
 
 ### Fixed
+- CI: tests no longer need a model server (the agent's test-writer ignored
+  `use_vectors=False`); CI fetches QuixBugs before the tests.
+- The agent's `search_code` silently retried without embeddings when they failed; it now
+  reports the error to the agent, so B5/B5+ always use the full hybrid signal.
+- BugsInPy setup: UTF-16 requirements files, dependencies that were never installed (an
+  error hidden by `|| true`), old pytest pins vs. pytest-timeout, and the failing test
+  taken from the fixed commit as BugsInPy prescribes.
 - Test output no longer contains terminal colour codes when the parent process forces
   colour (pytest now runs with `--color=no`); they reached both the page and the model's
   prompt.
