@@ -5,3 +5,29 @@ maxUploadSize = 50
 
 [browser]
 gatherUsageStats = false
+
+[theme]
+font = "sans-serif"
+codeFont = "monospace"
+baseRadius = "0.6rem"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#1a7f37"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f8fa"
+textColor = "#1f2328"
+borderColor = "#d0d7de"
+
+[theme.light.sidebar]
+backgroundColor = "#f6f8fa"
+
+[theme.dark]
+primaryColor = "#2ea043"
+backgroundColor = "#0d1117"
+secondaryBackgroundColor = "#161b22"
+textColor = "#e6edf3"
+borderColor = "#30363d"
+
+[theme.dark.sidebar]
+backgroundColor = "#010409"

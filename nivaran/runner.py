@@ -171,7 +171,7 @@ def classify(returncode: int | None, out: str, timed_out: bool, junit: Path,
 def pytest_cmd(junit: Path, per_test_timeout_s: int, args: list[str]) -> list[str]:
     """The pytest command line used for every run."""
     return [
-        sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+        sys.executable, "-m", "pytest", "-q", "--color=no", "-p", "no:cacheprovider",
         f"--timeout={per_test_timeout_s}", f"--junitxml={junit}", *args,
     ]
 
@@ -244,7 +244,7 @@ class DockerRunner:
                 files[target_file or bug.buggy_file] = candidate_src
             write_files(work, files)
             name = f"nivaran_{os.getpid()}_{int(time.time() * 1000)}"
-            inner = [self.python, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+            inner = [self.python, "-m", "pytest", "-q", "--color=no", "-p", "no:cacheprovider",
                      f"--timeout={per_test_timeout_s}", "--junitxml=/work/.nivaran_report.xml",
                      *bug.test_cmd, *(extra_tests or {})]
             from . import sandbox

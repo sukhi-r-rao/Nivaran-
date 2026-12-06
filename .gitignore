@@ -26,3 +26,6 @@ results/reviews/
 results/archive/
 results/app_runs/
 *.egg-info/
+coverage.xml
+.coverage
+htmlcov/

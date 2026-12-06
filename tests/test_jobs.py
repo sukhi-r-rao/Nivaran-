@@ -55,3 +55,19 @@ def test_delete_only_finished(tmp_path):
     job = q.wait(q.submit("a", {}, lambda emit: {"status": "pass"}).id)
     assert q.delete(job.id) and q.get(job.id) is None
     assert not (tmp_path / f"{job.id}.json").exists()
+
+
+def test_live_events_and_result_object_kept_in_memory(tmp_path):
+    q = JobQueue(tmp_path)
+    marker = object()
+
+    def work(emit):
+        emit("custom", {"obj": marker})
+        r = RepairResult("b", "c")
+        r.status = "fail"
+        return r
+
+    job = q.wait(q.submit("t", {}, work).id)
+    assert q.live_events(job.id) == [("custom", {"obj": marker})]
+    assert q.result_object(job.id).status == "fail"
+    assert JobQueue(tmp_path).live_events(job.id) == []  # not persisted

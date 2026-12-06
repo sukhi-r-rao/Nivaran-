@@ -4,6 +4,9 @@ One worker thread by default (the local model can only serve one repair at a tim
 job is stored as results/app_runs/<id>.json: its settings, status, progress events and
 the final RepairResult, so the history survives page reloads and app restarts. Jobs that
 were queued or running when the process died are marked "interrupted" on start-up.
+
+While the process lives, the full event objects and the RepairResult object are also kept
+in memory (``live_events`` / ``result_object``) so the page can render them richly.
 """
 
 from __future__ import annotations
@@ -70,6 +73,8 @@ class JobQueue:
         self._lock = threading.Lock()
         self._pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="nivaran-job")
         self._jobs: dict[str, Job] = {}
+        self._live: dict[str, list[tuple[str, dict]]] = {}
+        self._objects: dict[str, Any] = {}
         self._load()
 
     # ------------------------------------------------------------- persistence
@@ -100,6 +105,7 @@ class JobQueue:
                   settings=dict(settings))
         with self._lock:
             self._jobs[job.id] = job
+            self._live[job.id] = []
             self._save(job)
         self._pool.submit(self._run, job, work)
         return job
@@ -123,6 +129,16 @@ class JobQueue:
             return sum(1 for j in self._jobs.values()
                        if j.active and j.created < job.created)
 
+    def live_events(self, job_id: str) -> list[tuple[str, dict]]:
+        """The raw (event, data) pairs of a job run by this process (empty otherwise)."""
+        with self._lock:
+            return list(self._live.get(job_id, ()))
+
+    def result_object(self, job_id: str) -> Any:
+        """The object work() returned, if the job ran in this process."""
+        with self._lock:
+            return self._objects.get(job_id)
+
     def delete(self, job_id: str) -> bool:
         """Remove a finished job from the history."""
         with self._lock:
@@ -130,6 +146,8 @@ class JobQueue:
             if job is None or job.active:
                 return False
             del self._jobs[job_id]
+            self._live.pop(job_id, None)
+            self._objects.pop(job_id, None)
             self._path(job_id).unlink(missing_ok=True)
             return True
 
@@ -151,6 +169,7 @@ class JobQueue:
 
         def emit(event: str, data: dict) -> None:
             with self._lock:
+                self._live.setdefault(job.id, []).append((event, data))
                 if len(job.events) < MAX_EVENTS:
                     job.events.append(_summary(event, data))
                 self._save(job)
@@ -159,6 +178,7 @@ class JobQueue:
             res = work(emit)
             with self._lock:
                 job.result = res.to_dict() if hasattr(res, "to_dict") else res
+                self._objects[job.id] = res
                 job.status = DONE
         except Exception as e:
             with self._lock:

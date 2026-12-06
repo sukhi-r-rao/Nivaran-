@@ -1,0 +1,21 @@
+# pip install pre-commit && pre-commit install
+# Uses the ruff from your environment (pinned in requirements.txt), so no download is needed.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff check
+        entry: ruff check --fix
+        language: system
+        types: [python]
+      - id: no-api-keys
+        name: no API keys in files
+        entry: "sk-ant-[A-Za-z0-9_-]{20,}"
+        language: pygrep
+        exclude: ^\.pre-commit-config\.yaml$
+      - id: fast-tests
+        name: fast tests
+        entry: python -m pytest -q -x -m "not slow"
+        language: system
+        pass_filenames: false
+        stages: [pre-push]

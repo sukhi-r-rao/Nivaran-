@@ -5,13 +5,10 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from components import auth
 from components.ui import ROOT  # noqa: F401 - puts the repo root on sys.path
 from nivaran import config
 
-st.set_page_config(page_title="Nivaran · Results", page_icon="📊", layout="wide")
-auth.gate()
-st.title("📊 Experiment results")
+st.title("Experiment results")
 
 metrics_csv = config.RESULTS_DIR / "metrics" / "metrics.csv"
 charts = config.RESULTS_DIR / "charts"

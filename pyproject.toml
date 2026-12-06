@@ -26,7 +26,7 @@ dependencies = [
 app = ["streamlit>=1.45"]
 embeddings = ["sentence-transformers>=5", "transformers>=4.50", "torch>=2.6", "einops",
               "faiss-cpu>=1.9"]
-dev = ["ruff>=0.15"]
+dev = ["ruff>=0.15", "pytest>=9", "pytest-cov>=7", "pytest-timeout>=2.4"]
 
 [project.urls]
 Repository = "https://github.com/sukhi-r-rao/Nivaran-"
@@ -37,3 +37,13 @@ nivaran-report = "experiments.report:main"
 
 [tool.setuptools.packages.find]
 include = ["nivaran*", "experiments*"]
+
+[tool.coverage.run]
+source = ["nivaran", "experiments"]
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = false
+skip_covered = true
+exclude_also = ["if __name__ == .__main__.:", "raise NotImplementedError"]

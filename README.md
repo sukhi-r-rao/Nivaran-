@@ -90,7 +90,7 @@ python scripts/setup_bugsinpy.py       # BugsInPy, needs Docker Desktop running
 ### 1.6 Check the install
 
 ```powershell
-pytest                    # fast suite (< 2 min, no models needed)
+pytest --cov              # fast suite (< 2 min, no models needed, coverage ≥ 80 %)
 pytest -m slow            # embedding + Docker sandbox tests (need Ollama / Docker)
 ruff check .
 ```
@@ -105,11 +105,21 @@ ruff check .
 streamlit run app/streamlit_app.py
 ```
 
+- **Home** — what Nivaran does, plus live numbers from this machine: verified bugs per
+  dataset, experiment configurations, runs logged so far, and whether the local model and
+  the Docker sandbox are available.
 - **Repair** — pick a benchmark bug (try `quixbugs/gcd`) or upload a zipped project, choose
-  Pipeline/Agent, retrieval, feedback rounds and model, press **Run**. Shows the failing test,
-  the retrieved code, every attempt and the final diff (downloadable).
-- **Compare** — runs several configurations on one bug side by side.
+  Pipeline/Agent, retrieval, feedback rounds and model, press **Run repair**. The repair runs
+  as a background job (one at a time); the page shows the failing test, the retrieved code
+  and every attempt as they happen, then the final diff (downloadable). Reloading the page
+  or leaving it does not stop the repair.
+- **Compare** — Pipeline B4-3 vs Agent B5+ on one bug, side by side.
 - **Results** — tables and charts from `results/metrics/`.
+- **History** — every repair started from the app (kept in `results/app_runs/`), with its
+  settings, timing, progress events and patch.
+
+The sidebar shows status lights for the local model, the Docker sandbox and the API key. The
+app follows your system's light/dark setting (change it under ⋮ → Settings).
 
 Uploaded projects (zip, at most 50 MB, 200 MB unpacked) run only in the Docker sandbox; a
 `requirements.txt` in the project is installed into a per-project image first.

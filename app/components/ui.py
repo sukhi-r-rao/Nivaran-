@@ -1,4 +1,4 @@
-"""Shared helpers for the Streamlit pages: bug lists, background runs, result rendering."""
+"""Shared helpers for the Streamlit pages: bug lists, job queue, status, result rendering."""
 
 from __future__ import annotations
 
@@ -17,15 +17,23 @@ if str(ROOT) not in sys.path:
 from nivaran import config  # noqa: E402
 from nivaran.datasets import load_dataset  # noqa: E402
 
-BADGE = {"pass": ("#16a34a", "pass"), "fail": ("#dc2626", "fail"),
-         "error": ("#6b7280", "error"), "timeout": ("#ea580c", "timeout")}
+from .theme import badge  # noqa: E402 - re-exported for the pages
 
 
-def badge(status: str | None) -> str:
-    """Coloured HTML badge for a test status."""
-    color, text = BADGE.get(status or "error", ("#6b7280", status or "no test"))
-    return (f"<span style='background:{color};color:white;padding:2px 10px;"
-            f"border-radius:10px;font-size:0.85em'>{text}</span>")
+@st.cache_resource(show_spinner=False)
+def get_queue():
+    """The app-wide background job queue (one worker: one repair at a time)."""
+    from nivaran.jobs import JobQueue
+    return JobQueue()
+
+
+@st.cache_data(ttl=20, show_spinner=False)
+def system_status() -> dict:
+    """Local model, Docker sandbox and API key availability (refreshed every 20 s)."""
+    from nivaran import sandbox
+    ok, msg = local_llm_status()
+    return {"llm_ok": ok, "llm_msg": msg, "model": config.LOCAL_MODEL,
+            "docker": sandbox.available(refresh=True), "api": has_api_key()}
 
 
 @st.cache_data(show_spinner=False)
@@ -152,6 +160,71 @@ def show_attempt(att) -> None:
         if r:
             st.caption(f"tokens in/out: {r.prompt_tokens}/{r.completion_tokens} · "
                        f"{r.seconds:.1f}s · target: {att.target or '-'}")
+
+
+def render_events(events: list[tuple[str, dict]], agent: bool) -> None:
+    """Live view of a running repair, rebuilt from its (event, data) list."""
+    failure = [d["failure"] for e, d in events if e == "reproduced" and d.get("failure")]
+    st.markdown("#### Step 1 · Reproduce")
+    if failure:
+        show_failure(failure[0])
+    else:
+        st.caption("Running the tests on the buggy code…")
+        return
+    if agent:
+        from . import agent_trace
+        st.markdown("#### Agent trace")
+        for event, data in events:
+            if event == "test_writer" and data.get("status") == "done":
+                agent_trace.render_repro(data.get("test"), data.get("result"),
+                                         data.get("raw", ""))
+            elif event == "step":
+                agent_trace.render_step(data["step"])
+            elif event == "reviewer":
+                agent_trace.render_verdict(data["verdict"])
+            elif event == "fallback":
+                st.warning(f"Agent failed ({data.get('reason')}); running the fixed "
+                           "pipeline (hybrid retrieval, 1 feedback round).")
+            elif event == "attempt":
+                show_attempt(data["attempt"])
+        return
+    st.markdown("#### Step 2 · Retrieved code")
+    retrieved = [d["retrieval"] for e, d in events if e == "retrieved"]
+    if retrieved:
+        show_retrieval(retrieved[-1])
+    else:
+        st.caption("Retrieving…")
+        return
+    st.markdown("#### Step 3 · Attempts")
+    attempts = [d["attempt"] for e, d in events if e == "attempt"]
+    for att in attempts:
+        show_attempt(att)
+    if not attempts:
+        st.caption("Waiting for the model's first patch…")
+
+
+def show_repair(res, agent: bool, file_name: str) -> None:
+    """A finished repair: every step collapsed except the result."""
+    from . import agent_trace
+    if res.failure:
+        with st.expander("Step 1 · Reproduce"):
+            show_failure(res.failure)
+    if res.agent_steps or (agent and res.repro_test is not None):
+        with st.expander("Agent trace", expanded=True):
+            agent_trace.render_repro(res.repro_test)
+            for step in res.agent_steps:
+                agent_trace.render_step(step)
+            agent_trace.render_verdict(res.reviewer)
+    if res.retrieval and not res.agent_steps:
+        with st.expander("Step 2 · Retrieved code"):
+            show_retrieval(res.retrieval)
+    if res.attempts:
+        with st.expander("Attempts" + (" (fallback pipeline)" if res.fallback else ""),
+                         expanded=not res.agent_steps):
+            for att in res.attempts:
+                show_attempt(att)
+    st.markdown("#### Result")
+    show_result(res, file_name)
 
 
 def show_result(res, file_name: str = "nivaran.patch") -> None:
