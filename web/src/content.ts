@@ -1,10 +1,5 @@
 // All landing-page copy. Facts here match the code in nivaran/ and experiments/.
 
-export const links = {
-  repo: "https://github.com/sukhi-r-rao/Nivaran-",
-  app: "/app",
-};
-
 export const nav = [
   { label: "How it works", href: "#how" },
   { label: "Modes", href: "#modes" },
@@ -17,19 +12,12 @@ export const hero = {
   kicker: "Test-verified bug repair for Python",
   title: ["Bugs found.", "Fixes proven."],
   text: "Nivaran finds the faulty function in a Python project, rewrites it with a language model, and keeps the fix only when the project's own tests pass.",
-  primary: "Open the app",
-  secondary: "See how it works",
   terminal: [
     { t: "$ nivaran repair quixbugs/gcd", c: "cmd" },
     { t: "FAILED test_gcd.py::test_gcd  assert 1 == 3", c: "err" },
     { t: "retrieved 5 suspects · gcd() ranked #1", c: "dim" },
     { t: "attempt 1 · 5 passed, 1 failed  → retry", c: "retry" },
     { t: "attempt 2 · 6 passed in 0.42s  ✓ verified", c: "ok" },
-  ],
-  facts: [
-    { k: "Local model", v: "Qwen2.5-Coder 7B" },
-    { k: "Retrieval", v: "Stack trace + BM25 + embeddings" },
-    { k: "Verification", v: "Your tests, in a sandbox" },
   ],
   sceneLabel:
     "A 3D constellation of a Python project: every glowing node is a function, lines are calls. One node turns red when a test fails, a scan finds it, and it turns gold when the fix passes the tests.",
@@ -143,7 +131,6 @@ export const appPreview = {
   kicker: "The app",
   title: "Run a repair and watch every step.",
   text: "Pick a benchmark bug or upload your own project. Nivaran streams each step live: the failing test, the ranked suspects, every attempt and its test run, and the final patch to download.",
-  cta: "Open the app",
 };
 
 export const results = {

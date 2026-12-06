@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { appPreview, benchmarks, footer, links, modes, nav, problem, results, safety, start } from "../content";
+import { appPreview, benchmarks, footer, modes, nav, problem, results, safety, start } from "../content";
 import { api, type Results as ResultsData } from "../api";
 import { gsap, prefersReducedMotion, scrollToHash, useReveal } from "../lib/motion";
-import { linkProps } from "../router";
-import { Arrow } from "./Hero";
 import { Logo } from "../ui/Logo";
 
 /* ------------------------------------------------------------------ nav */
@@ -32,7 +30,6 @@ export function Nav() {
     <header className={`lnav ${solid ? "solid" : "on-dark"} ${open ? "open" : ""}`}>
       <div className="wrap lnav-inner">
         <a href="/" className="lnav-mark" onClick={(e) => go(e, "#top")}>
-          <Logo />
           Nivaran
         </a>
         <nav aria-label="Main" className="lnav-links">
@@ -43,12 +40,6 @@ export function Nav() {
           ))}
         </nav>
         <div className="lnav-right">
-          <a className="lnav-gh" href={links.repo} target="_blank" rel="noreferrer">
-            GitHub
-          </a>
-          <a className={`btn btn-sm ${solid ? "btn-dark" : "btn-primary"}`} {...linkProps(links.app)}>
-            Open the app
-          </a>
           <button type="button" className="lnav-menu" aria-expanded={open} aria-controls="lnav-sheet" onClick={() => setOpen((o) => !o)}>
             {open ? "Close" : "Menu"}
           </button>
@@ -61,9 +52,6 @@ export function Nav() {
               {n.label}
             </a>
           ))}
-          <a href={links.repo} target="_blank" rel="noreferrer">
-            GitHub
-          </a>
         </nav>
       )}
     </header>
@@ -317,10 +305,6 @@ export function AppPreview() {
             <p className="lede" data-reveal="0.1">
               {appPreview.text}
             </p>
-            <a className="btn btn-dark" data-reveal="0.15" {...linkProps(links.app)}>
-              {appPreview.cta}
-              <Arrow />
-            </a>
           </div>
         </div>
         <div className="preview-stage">
@@ -583,15 +567,6 @@ export function Footer() {
       <div className="wrap">
         <div className="lfoot-top">
           <p className="lfoot-line font-display">{footer.line}</p>
-          <div className="lfoot-ctas">
-            <a className="btn btn-primary" {...linkProps(links.app)}>
-              Open the app
-              <Arrow />
-            </a>
-            <a className="btn btn-ghost" href={links.repo} target="_blank" rel="noreferrer">
-              View the code
-            </a>
-          </div>
         </div>
         <p className="lfoot-word font-display" aria-hidden>
           Nivaran

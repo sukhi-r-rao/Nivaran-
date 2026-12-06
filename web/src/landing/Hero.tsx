@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { hero, links } from "../content";
-import { gsap, prefersReducedMotion, scrollToHash, useMedia } from "../lib/motion";
-import { linkProps } from "../router";
+import { hero } from "../content";
+import { gsap, prefersReducedMotion, useMedia } from "../lib/motion";
 import { healedState, makeState } from "../three/state";
 import { Scene } from "./Scene";
 
@@ -85,22 +84,6 @@ export function Hero() {
             </span>
           </h1>
           <p className="hero-text hero-fade">{hero.text}</p>
-          <div className="hero-ctas hero-fade">
-            <a className="btn btn-primary" {...linkProps(links.app)}>
-              {hero.primary}
-              <Arrow />
-            </a>
-            <a
-              className="btn btn-ghost"
-              href="#how"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToHash("#how");
-              }}
-            >
-              {hero.secondary}
-            </a>
-          </div>
         </div>
 
         <div className="terminal hero-fade" aria-live="polite">
@@ -124,24 +107,7 @@ export function Hero() {
             {lines < hero.terminal.length && <span className="caret" />}
           </div>
         </div>
-
-        <dl className="hero-facts hero-fade">
-          {hero.facts.map((f) => (
-            <div key={f.k}>
-              <dt>{f.k}</dt>
-              <dd>{f.v}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
-  );
-}
-
-export function Arrow() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
