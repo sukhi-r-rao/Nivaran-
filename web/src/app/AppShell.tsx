@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, ApiError, password, type Job, type Status } from "../api";
+import { api, ApiError, session, type Job, type Status, type User } from "../api";
+import { AuthForm } from "../ui/AuthForm";
 import { linkProps } from "../router";
 import { Logo } from "../ui/Logo";
 import { NewRepair } from "./NewRepair";
@@ -42,16 +43,21 @@ export default function AppShell({ path }: { path: string }) {
   const [active, setActive] = useState<Job[]>([]);
   const [menu, setMenu] = useState(false);
 
+  const [user, setUser] = useState<User | null>(null);
+
   const check = useCallback(async () => {
     try {
+      if (!session.get()) return setAuth("login");
       const a = await api.auth();
-      if (!a.password_required) return setAuth("ok");
-      if (!password.get()) return setAuth("login");
-      await api.status();
+      if (!a.user) {
+        session.clear();
+        return setAuth("login");
+      }
+      setUser(a.user);
       setAuth("ok");
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
-        password.clear();
+        session.clear();
         setAuth("login");
       } else {
         setAuth("offline");
@@ -59,6 +65,12 @@ export default function AppShell({ path }: { path: string }) {
       }
     }
   }, []);
+
+  const logOut = async () => {
+    await api.logout().catch(() => undefined);
+    setUser(null);
+    setAuth("login");
+  };
 
   useEffect(() => {
     document.title = "Nivaran · App";
@@ -146,6 +158,18 @@ export default function AppShell({ path }: { path: string }) {
             ← Back to the site
           </a>
         </div>
+        <div className="side-user">
+          <span className="side-avatar" aria-hidden>
+            {user?.name.slice(0, 1).toUpperCase()}
+          </span>
+          <span className="side-who">
+            <strong>{user?.name}</strong>
+            <small>{user?.email}</small>
+          </span>
+          <button type="button" className="side-logout" onClick={logOut}>
+            Log out
+          </button>
+        </div>
       </aside>
       <main id="app-main" className="app-main">
         {page}
@@ -166,41 +190,17 @@ function StatusLine({ ok, label, off = "offline" }: { ok?: boolean; label: strin
 }
 
 function Login({ onDone }: { onDone: () => void }) {
-  const [pw, setPw] = useState("");
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
   return (
     <div className="gate on-dark">
-      <form
-        className="gate-card"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true);
-          setErr("");
-          password.set(pw);
-          try {
-            await api.status();
-            onDone();
-          } catch (x) {
-            password.clear();
-            setErr(x instanceof ApiError && x.status === 401 ? "Wrong password." : (x as Error).message);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <Logo size={34} />
-        <h1 className="font-display">Nivaran</h1>
-        <p>This server is protected with a password.</p>
-        <label className="field">
-          <span>Password</span>
-          <input type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" />
-        </label>
-        {err && <p className="form-error">{err}</p>}
-        <button className="btn btn-primary" disabled={busy || !pw}>
-          {busy ? "Checking…" : "Log in"}
-        </button>
-      </form>
+      <div className="gate-card gate-auth">
+        <Logo size={44} />
+        <h1 className="font-display">Log in to Nivaran</h1>
+        <p>Use your account to run repairs and see their history.</p>
+        <AuthForm onDone={onDone} />
+        <a className="gate-back" {...linkProps("/")}>
+          ← Back to the site
+        </a>
+      </div>
     </div>
   );
 }

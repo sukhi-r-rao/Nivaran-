@@ -3,16 +3,19 @@
     python -m nivaran.server                 # http://127.0.0.1:8765  (API + built site)
     python -m nivaran.server --port 9000
 
-Same safety rules as the Streamlit app:
+Accounts: every /api call except /api/auth/* and /api/results needs
+"Authorization: Bearer <session token>".
+A token comes from signing up or logging in (nivaran/accounts.py: SQLite, scrypt hashes,
+14-day sessions). Failed log-ins get a growing delay.
 - Without NIVARAN_APP_PASSWORD the server only binds to localhost; it refuses any other
-  address. With it, every /api call needs "Authorization: Bearer <password>"
-  (constant-time comparison, growing delay after failed attempts).
+  address. With it, signing up also needs that password as an access code, so strangers
+  who can reach the server cannot create accounts.
 - Uploaded projects are untrusted: their tests run only in the Docker sandbox.
 - The API key is read only from NIVARAN_API_KEY and never returned or logged.
 
 Starlette and uvicorn ship with Streamlit (the ``app`` extra), so this adds no new packages.
 Progress is streamed as newline-delimited JSON (one event per line), which a browser reads
-with fetch(), so the password header also works for the stream.
+with fetch(), so the session header also works for the stream.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ import asyncio
 import hashlib
 import hmac
 import json
+import os
 import threading
 import time
 from functools import lru_cache
@@ -38,10 +42,12 @@ from starlette.responses import FileResponse, JSONResponse, Response, StreamingR
 from starlette.routing import Route
 
 from . import config
+from .accounts import AccountError, Accounts
 from .jobs import JobQueue
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 WEB_DIST = config.ROOT / "web" / "dist"
+ACCOUNTS_DB = config.ROOT / ".nivaran_data" / "accounts.sqlite3"
 MODES = {"Pipeline", "Agent"}
 MODELS = {"Local", "API"}
 RETRIEVERS = {"hybrid", "plain_rag", "whole_file", "none"}
@@ -327,8 +333,78 @@ async def results(request: Request) -> JSONResponse:
     return JSONResponse(out)
 
 
+def _bearer(request: Request) -> str:
+    given = request.headers.get("authorization", "")
+    return given[7:].strip() if given.lower().startswith("bearer ") else ""
+
+
+async def _json_body(request: Request) -> dict:
+    try:
+        body = await request.json()
+    except (json.JSONDecodeError, ValueError):
+        raise HTTPException(400, "expected a JSON body") from None
+    if not isinstance(body, dict):
+        raise HTTPException(400, "expected a JSON object")
+    return body
+
+
+async def _slow_down(request: Request) -> None:
+    """Count a failed attempt; after a few, wait longer each time (slows down guessing)."""
+    state = request.app.state
+    with state.fail_lock:
+        state.failures += 1
+        failures = state.failures
+    if failures > FREE_ATTEMPTS:
+        await asyncio.sleep(min(2 ** (failures - FREE_ATTEMPTS), 30))
+
+
+def _same(a: str, b: str) -> bool:
+    return hmac.compare_digest(hashlib.sha256(a.encode()).digest(),
+                               hashlib.sha256(b.encode()).digest())
+
+
 async def auth_info(request: Request) -> JSONResponse:
-    return JSONResponse({"password_required": config.app_password() is not None})
+    accounts: Accounts = request.app.state.accounts
+    user = await run_in_threadpool(accounts.user_for, _bearer(request))
+    return JSONResponse({"user": user.public() if user else None,
+                         "signup_code": config.app_password() is not None})
+
+
+async def sign_up(request: Request) -> JSONResponse:
+    body = await _json_body(request)
+    code = config.app_password()
+    if code is not None and not _same(str(body.get("code") or ""), code):
+        await _slow_down(request)
+        return JSONResponse({"error": "Wrong access code."}, status_code=403)
+    accounts: Accounts = request.app.state.accounts
+    password = str(body.get("password") or "")
+    try:
+        user = await run_in_threadpool(accounts.sign_up, str(body.get("name") or ""),
+                                       str(body.get("email") or ""), password)
+        token = await run_in_threadpool(accounts.log_in, user.email, password)
+    except AccountError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    return JSONResponse({"token": token, "user": user.public()}, status_code=201)
+
+
+async def log_in(request: Request) -> JSONResponse:
+    body = await _json_body(request)
+    accounts: Accounts = request.app.state.accounts
+    email = str(body.get("email") or "")
+    try:
+        token = await run_in_threadpool(accounts.log_in, email, str(body.get("password") or ""))
+    except AccountError as e:
+        await _slow_down(request)
+        return JSONResponse({"error": str(e)}, status_code=401)
+    with request.app.state.fail_lock:
+        request.app.state.failures = 0
+    user = await run_in_threadpool(accounts.user_for, token)
+    return JSONResponse({"token": token, "user": user.public() if user else None})
+
+
+async def log_out(request: Request) -> JSONResponse:
+    await run_in_threadpool(request.app.state.accounts.log_out, _bearer(request))
+    return JSONResponse({"ok": True})
 
 
 async def not_found(request: Request) -> JSONResponse:
@@ -351,31 +427,25 @@ async def site(request: Request) -> Response:
 
 # ----------------------------------------------------------------------------- auth
 
-class PasswordGate(BaseHTTPMiddleware):
-    """With NIVARAN_APP_PASSWORD set, /api/* (except /api/auth) needs the password."""
+# Open without logging in: the auth routes, and the aggregate experiment numbers the public
+# landing page shows (no code, no bug details, no run history).
+PUBLIC_API = ("/api/auth", "/api/results")
 
-    def __init__(self, app) -> None:
-        super().__init__(app)
-        self._failures = 0
-        self._lock = threading.Lock()
+
+class SessionGate(BaseHTTPMiddleware):
+    """Every /api/* call needs a valid session token, except PUBLIC_API and /api/auth/*."""
 
     async def dispatch(self, request: Request, call_next):
-        password = config.app_password()
         path = request.url.path
-        if password is None or not path.startswith("/api/") or path == "/api/auth":
+        if (not path.startswith("/api/") or path in PUBLIC_API
+                or path.startswith("/api/auth/")):
             return await call_next(request)
-        given = request.headers.get("authorization", "")
-        token = given[7:] if given.lower().startswith("bearer ") else ""
-        ok = hmac.compare_digest(hashlib.sha256(token.encode()).digest(),
-                                 hashlib.sha256(password.encode()).digest())
-        if ok:
-            return await call_next(request)
-        with self._lock:
-            self._failures += 1
-            failures = self._failures
-        if failures > FREE_ATTEMPTS:  # slow down guessing
-            await asyncio.sleep(min(2 ** (failures - FREE_ATTEMPTS), 30))
-        return JSONResponse({"error": "password required"}, status_code=401)
+        accounts: Accounts = request.app.state.accounts
+        user = await run_in_threadpool(accounts.user_for, _bearer(request))
+        if user is None:
+            return JSONResponse({"error": "log in required"}, status_code=401)
+        request.state.user = user
+        return await call_next(request)
 
 
 async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
@@ -383,9 +453,12 @@ async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
 
 
 def create_app(services: Services | None = None, dist: Path | None = None,
-               poll: float = 0.5) -> Starlette:
+               poll: float = 0.5, accounts: Accounts | None = None) -> Starlette:
     routes = [
         Route("/api/auth", auth_info),
+        Route("/api/auth/signup", sign_up, methods=["POST"]),
+        Route("/api/auth/login", log_in, methods=["POST"]),
+        Route("/api/auth/logout", log_out, methods=["POST"]),
         Route("/api/status", status),
         Route("/api/bugs", list_bugs),
         Route("/api/bugs/{bug_id:path}", get_bug),
@@ -400,11 +473,14 @@ def create_app(services: Services | None = None, dist: Path | None = None,
         Route("/api/{rest:path}", not_found),
         Route("/{path:path}", site),
     ]
-    app = Starlette(routes=routes, middleware=[Middleware(PasswordGate)],
+    app = Starlette(routes=routes, middleware=[Middleware(SessionGate)],
                     exception_handlers={HTTPException: http_error})
     app.state.services = services or Services()
     app.state.dist = Path(dist or WEB_DIST)
     app.state.poll = poll
+    app.state.accounts = accounts or Accounts(os.environ.get("NIVARAN_ACCOUNTS_DB") or ACCOUNTS_DB)
+    app.state.failures = 0
+    app.state.fail_lock = threading.Lock()
     return app
 
 

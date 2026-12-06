@@ -166,24 +166,15 @@ pre,
 }
 
 /* ---------- small parts ---------- */
+/* A quiet section label: no rule, no capitals. */
 .eyebrow-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-champagne-ink);
+  margin: 0;
+  font-size: 13.5px;
   font-weight: 500;
+  color: var(--color-neutral-ink);
 }
 .on-dark .eyebrow-line {
-  color: var(--color-champagne);
-}
-.eyebrow-line::before {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: currentColor;
+  color: rgb(245 241 233 / 0.5);
 }
 
 .chip {
@@ -271,13 +262,6 @@ pre,
   white-space: nowrap;
 }
 
-.grain {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -322,4 +306,91 @@ pre,
 .boot {
   min-height: 100vh;
   background: var(--color-obsidian);
+}
+
+/* ============================ log-in / sign-up form (landing + app) ============================ */
+
+.auth {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  color: var(--color-obsidian);
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--color-stone);
+  margin-bottom: 6px;
+}
+.auth-tabs button {
+  padding: 10px 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: 500 14px var(--font-sans);
+  color: var(--color-neutral-ink);
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+.auth-tabs button.on {
+  background: var(--color-obsidian);
+  color: var(--color-ivory);
+}
+.auth-field {
+  display: grid;
+  gap: 7px;
+}
+.auth-field > span {
+  font-size: 13px;
+  font-weight: 500;
+}
+.auth-field input {
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--color-taupe);
+  background: #fbf9f4;
+  font: 15px var(--font-sans);
+  color: var(--color-obsidian);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.auth-field input:focus {
+  outline: none;
+  border-color: var(--color-champagne);
+  box-shadow: 0 0 0 4px rgb(182 155 114 / 0.22);
+}
+.auth-field small {
+  font-size: 12.5px;
+  color: var(--color-neutral-ink);
+}
+.auth-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgb(201 107 107 / 0.12);
+  color: var(--color-error-ink);
+  font-size: 14px;
+}
+.auth-submit {
+  width: 100%;
+  justify-content: center;
+  margin-top: 4px;
+}
+.auth-switch {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-neutral-ink);
+}
+.auth-switch button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: 600 14px var(--font-sans);
+  color: var(--color-champagne-ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

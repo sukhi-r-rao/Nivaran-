@@ -1,4 +1,4 @@
-"""Web API (nivaran/server.py): routes, validation, streaming, password gate, static site."""
+"""Web API (nivaran/server.py): routes, validation, streaming, accounts, static site."""
 
 import json
 import threading
@@ -8,6 +8,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from nivaran import server
+from nivaran.accounts import Accounts, check_password
 from nivaran.jobs import JobQueue
 from nivaran.runner import TestResult
 from nivaran.types import Attempt, RepairResult
@@ -61,17 +62,31 @@ class FakeServices(server.Services):
         return FakeBug("upload/project")
 
 
+@pytest.fixture(autouse=True)
+def _accounts_db(tmp_path, monkeypatch):
+    # Never touch the real accounts database from tests.
+    monkeypatch.setenv("NIVARAN_ACCOUNTS_DB", str(tmp_path / "accounts.sqlite3"))
+
+
 @pytest.fixture
 def make_client(tmp_path, monkeypatch):
+    """A client for the API, logged in as a test user unless logged_in=False."""
     monkeypatch.delenv("NIVARAN_APP_PASSWORD", raising=False)
 
-    def make(**kw):
+    def make(logged_in=True, **kw):
         services = FakeServices(JobQueue(tmp_path / "runs"), **kw)
         dist = tmp_path / "dist"
         dist.mkdir(exist_ok=True)
         (dist / "index.html").write_text("<html>site</html>", encoding="utf-8")
         (dist / "app.js").write_text("console.log(1)", encoding="utf-8")
-        return TestClient(server.create_app(services, dist, poll=0.01)), services
+        accounts = Accounts(tmp_path / "accounts.sqlite3")
+        client = TestClient(server.create_app(services, dist, poll=0.01, accounts=accounts))
+        if logged_in:
+            r = client.post("/api/auth/signup", json={
+                "name": "Test", "email": f"t{accounts.count()}@example.com",
+                "password": "correct horse"})
+            client.headers["Authorization"] = f"Bearer {r.json()['token']}"
+        return client, services
 
     return make
 
@@ -189,16 +204,73 @@ def test_results(make_client, tmp_path, monkeypatch):
         {"config": "b3", "plausible_rate": "0.5"}]
 
 
-def test_password_gate(make_client, monkeypatch):
-    client, _ = make_client()
-    monkeypatch.setenv("NIVARAN_APP_PASSWORD", "s3cret")
-    monkeypatch.setattr(server, "FREE_ATTEMPTS", 100)
-    assert client.get("/api/auth").json() == {"password_required": True}
+def test_api_needs_log_in(make_client):
+    client, _ = make_client(logged_in=False)
     assert client.get("/api/bugs").status_code == 401
     assert client.get("/api/bugs", headers={"Authorization": "Bearer nope"}).status_code == 401
-    ok = client.get("/api/bugs", headers={"Authorization": "Bearer s3cret"})
-    assert ok.status_code == 200
     assert client.get("/").status_code == 200  # the site itself is public
+    assert client.get("/api/results").status_code == 200  # numbers on the landing page
+    assert client.get("/api/auth").json() == {"user": None, "signup_code": False}
+
+
+def test_sign_up_log_in_log_out(make_client, monkeypatch):
+    monkeypatch.setattr(server, "FREE_ATTEMPTS", 100)
+    client, _ = make_client(logged_in=False)
+    r = client.post("/api/auth/signup", json={"name": "Asha", "email": "Asha@Example.com",
+                                              "password": "long enough"})
+    assert r.status_code == 201
+    assert r.json()["user"] == {"name": "Asha", "email": "asha@example.com"}
+    again = client.post("/api/auth/signup", json={"name": "A", "email": "asha@example.com",
+                                                  "password": "long enough"})
+    assert again.status_code == 400 and "already exists" in again.json()["error"]
+
+    bad = client.post("/api/auth/login", json={"email": "asha@example.com", "password": "nope"})
+    assert bad.status_code == 401 and bad.json()["error"] == "Wrong email or password."
+    unknown = client.post("/api/auth/login", json={"email": "x@example.com", "password": "x"})
+    assert unknown.json()["error"] == "Wrong email or password."  # same message either way
+
+    r = client.post("/api/auth/login",
+                    json={"email": "ASHA@example.com", "password": "long enough"})
+    token = r.json()["token"]
+    auth = {"Authorization": f"Bearer {token}"}
+    assert client.get("/api/bugs", headers=auth).status_code == 200
+    assert client.get("/api/auth", headers=auth).json()["user"]["name"] == "Asha"
+    client.post("/api/auth/logout", headers=auth)
+    assert client.get("/api/bugs", headers=auth).status_code == 401
+
+
+def test_sign_up_rules(make_client):
+    client, _ = make_client(logged_in=False)
+    for body, msg in [
+        ({"name": "", "email": "a@b.co", "password": "long enough"}, "name"),
+        ({"name": "A", "email": "not-an-email", "password": "long enough"}, "email"),
+        ({"name": "A", "email": "a@b.co", "password": "short"}, "8 characters"),
+    ]:
+        r = client.post("/api/auth/signup", json=body)
+        assert r.status_code == 400 and msg in r.json()["error"]
+    assert client.post("/api/auth/signup", content=b"not json").status_code == 400
+
+
+def test_sign_up_needs_access_code_when_password_set(make_client, monkeypatch):
+    client, _ = make_client(logged_in=False)
+    monkeypatch.setenv("NIVARAN_APP_PASSWORD", "s3cret")
+    monkeypatch.setattr(server, "FREE_ATTEMPTS", 100)
+    assert client.get("/api/auth").json()["signup_code"] is True
+    body = {"name": "A", "email": "a@b.co", "password": "long enough"}
+    assert client.post("/api/auth/signup", json=body).status_code == 403
+    assert client.post("/api/auth/signup", json={**body, "code": "nope"}).status_code == 403
+    assert client.post("/api/auth/signup", json={**body, "code": "s3cret"}).status_code == 201
+
+
+def test_accounts_store_only_hashes(tmp_path):
+    store = Accounts(tmp_path / "a.sqlite3")
+    store.sign_up("A", "a@b.co", "long enough")
+    token = store.log_in("a@b.co", "long enough")
+    raw = (tmp_path / "a.sqlite3").read_bytes()
+    assert b"long enough" not in raw and token.encode() not in raw
+    assert store.user_for(token).email == "a@b.co"
+    assert store.user_for("") is None and store.user_for("x") is None
+    assert not check_password("x", "garbage") and not check_password("x", "md5$aa$bb")
 
 
 def test_static_site(make_client):
@@ -210,7 +282,8 @@ def test_static_site(make_client):
 
 
 def test_site_not_built(tmp_path):
-    app = server.create_app(FakeServices(JobQueue(tmp_path / "q")), tmp_path / "none")
+    app = server.create_app(FakeServices(JobQueue(tmp_path / "q")), tmp_path / "none",
+                            accounts=Accounts(":memory:"))
     r = TestClient(app).get("/")
     assert r.status_code == 404 and "npm run build" in r.json()["error"]
 

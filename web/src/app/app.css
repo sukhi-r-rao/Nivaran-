@@ -1198,3 +1198,80 @@ details[open] > summary {
   display: flex;
   gap: 10px;
 }
+
+/* Log-in screen: a light card on the dark background, same form as the landing page. */
+.gate-auth {
+  background: var(--color-ivory) !important;
+  color: var(--color-obsidian);
+  border-color: var(--color-stone) !important;
+}
+.gate-auth p {
+  color: rgb(36 35 32 / 0.7);
+}
+.gate-back {
+  justify-self: center;
+  font-size: 13.5px;
+  color: var(--color-neutral-ink);
+  text-decoration: none;
+}
+.gate-back:hover {
+  color: var(--color-champagne-ink);
+}
+
+/* The signed-in user, at the bottom of the sidebar. */
+.side-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(245 241 233 / 0.08);
+}
+.side-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-champagne);
+  color: var(--color-obsidian);
+  font-weight: 600;
+  font-size: 14px;
+}
+.side-who {
+  min-width: 0;
+  display: grid;
+  line-height: 1.25;
+}
+.side-who strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side-who small {
+  font-size: 12px;
+  color: rgb(245 241 233 / 0.5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side-logout {
+  margin-left: auto;
+  flex: none;
+  border: 1px solid rgb(245 241 233 / 0.18);
+  border-radius: 999px;
+  background: none;
+  padding: 5px 11px;
+  font: 500 12px var(--font-sans);
+  color: rgb(245 241 233 / 0.75);
+  cursor: pointer;
+}
+.side-logout:hover {
+  border-color: var(--color-champagne);
+  color: var(--color-champagne);
+}
+.gate-auth .auth-error {
+  color: var(--color-error-ink);
+}

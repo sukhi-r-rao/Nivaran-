@@ -111,16 +111,19 @@ export class ApiError extends Error {
   }
 }
 
-const PW_KEY = "nivaran.password";
-export const password = {
-  get: () => sessionStorage.getItem(PW_KEY),
-  set: (v: string) => sessionStorage.setItem(PW_KEY, v),
-  clear: () => sessionStorage.removeItem(PW_KEY),
+export type User = { name: string; email: string };
+
+/** The log-in session: a token from /api/auth/login or /api/auth/signup, kept in this browser. */
+const TOKEN_KEY = "nivaran.session";
+export const session = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
 };
 
 function headers(extra: Record<string, string> = {}): Record<string, string> {
-  const pw = password.get();
-  return { ...(pw ? { Authorization: `Bearer ${pw}` } : {}), ...extra };
+  const token = session.get();
+  return { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...extra };
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -147,7 +150,26 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  auth: () => request<{ password_required: boolean }>("/api/auth"),
+  auth: () => request<{ user: User | null; signup_code: boolean }>("/api/auth"),
+  signup: (body: { name: string; email: string; password: string; code?: string }) =>
+    request<{ token: string; user: User }>("/api/auth/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  login: (body: { email: string; password: string }) =>
+    request<{ token: string; user: User }>("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  logout: async () => {
+    try {
+      await request("/api/auth/logout", { method: "POST" });
+    } finally {
+      session.clear();
+    }
+  },
   status: () => request<Status>("/api/status"),
   bugs: () => request<Bug[]>("/api/bugs"),
   bug: (id: string) => request<BugDetail>(`/api/bugs/${id}`),

@@ -30,3 +30,6 @@ coverage.xml
 .coverage
 htmlcov/
 results/logs_setup/
+
+# Web app accounts (local SQLite)
+.nivaran_data/
