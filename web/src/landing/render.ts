@@ -190,18 +190,6 @@ export function diffLines(hunk: Hunk, thread = ""): string {
 
 export const slot = (d: SiteData, s: Run["slot"]) => d.runs.find((r) => r.slot === s);
 
-function heroRows(d: SiteData): string {
-  return d.runs
-    .slice(0, 5)
-    .map(
-      (r) =>
-        `<li class="ui-win__row">${badge(r.dataset)}<span class="ui-win__who">${esc(r.function)}</span>` +
-        `<span class="ui-win__sub">${esc(BADGE[r.dataset].label.toLowerCase())} · ${esc(r.setup)}</span>` +
-        `<span class="ui-win__st ${statusClass(r)}">${statusWord(r)}</span><span class="ui-win__age ly-cut-hide">${tries(r.attempts)}</span></li>`,
-    )
-    .join("\n");
-}
-
 function historyRows(d: SiteData): string {
   return d.runs
     .map((r) => {
@@ -215,21 +203,6 @@ function historyRows(d: SiteData): string {
       );
     })
     .join("\n");
-}
-
-function heroCard(d: SiteData): string {
-  const r = slot(d, "gcd");
-  if (!r) return `<div class="d-card__row"><h5>Repair of gcd()</h5></div><div class="d-note__line">${PENDING}</div>`;
-  const rep = stepOf(r, "reproduce");
-  const rank = stepOf(r, "rank");
-  const att = stepsOf(r, "attempt").at(-1);
-  const pos = rank ? rank.suspects.findIndex((s) => s.name && r.function.startsWith(s.name)) + 1 : 0;
-  return [
-    `<div class="d-card__row"><h5>Repair of ${esc(r.function)}</h5><span class="d-chip">${statusWord(r)}</span></div>`,
-    `<div class="d-note__line"><i class="warn">!</i><span><b>${rep?.summary?.failed ?? "?"} of ${total(rep?.summary)} tests fail</b> on the buggy code</span></div>`,
-    rank && pos ? `<div class="d-note__line"><i>✓</i><span><b>${esc(r.function)}</b> ranked ${pos === 1 ? "first" : "#" + pos} of ${rank.suspects.length} suspects</span></div>` : "",
-    att ? `<div class="d-note__line"><i>${att.ok ? "✓" : "✗"}</i><span>${att.ok ? `Patch kept, <b>all ${total(att.summary)} tests pass</b>` : "No patch kept"}</span></div>` : "",
-  ].join("\n");
 }
 
 function gcdDiff(d: SiteData): string {
@@ -344,8 +317,6 @@ function reviewCard(d: SiteData): string {
 }
 
 export const blocks: Record<string, (d: SiteData) => string> = {
-  "hero-rows": heroRows,
-  "hero-card": heroCard,
   "history-rows": historyRows,
   "gcd-diff": gcdDiff,
   terminal,

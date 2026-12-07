@@ -71,3 +71,116 @@
 @media (min-width: 1280px) {
   main > :is(section, .section):not(.hero, .section--hero) { height: auto; min-height: calc(var(--h, 1) * 100vh); }
 }
+
+/* ---------------------------------------------------------------- replay (in the hero frame) */
+.hero__art > .rp { position: absolute; inset: var(--s-6); }
+@media (max-width: 1023px) {
+  .hero__art { height: auto; min-height: 0; padding: var(--s-4); }
+  .hero__art > .rp { position: relative; inset: auto; height: 620px; }
+}
+.rp { display: flex; flex-direction: column; overflow: hidden; width: auto; background: var(--u-bg); }
+.rp .ui-win__bar { flex: none; }
+.rp__body { flex: 1; min-height: 0; display: grid; grid-template-columns: 196px minmax(0, 1fr); }
+.rp__side { min-height: 0; overflow: auto; padding: 8px; border-right: 1px solid var(--u-line); }
+.rp__label { margin: 6px 8px 6px; font-size: 12px; line-height: 16px; color: var(--u-muted); }
+.rp__picks { display: grid; gap: 2px; }
+.rp__pick { width: 100%; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; row-gap: 4px; align-items: center; padding: 8px; border: 0; border-radius: 6px; background: none; color: var(--u-ink); font: inherit; text-align: left; cursor: pointer; }
+.rp__pick:hover { background: color-mix(in oklab, var(--u-ink) 4%, var(--u-bg)); }
+.rp__pick[aria-pressed="true"] { background: var(--u-fill-2); box-shadow: inset 2px 0 0 var(--u-ink); }
+.rp__pick .ui-avatar { width: 24px; height: 24px; grid-row: 1 / 3; }
+.rp__pk { min-width: 0; display: grid; }
+.rp__pk b { font-size: 13px; line-height: 18px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp__pk small { font-size: 12px; line-height: 16px; color: var(--u-muted); }
+.rp__ps { grid-column: 2; justify-self: start; font-size: 11px; font-weight: 500; line-height: 18px; padding: 0 6px; border-radius: 4px; }
+.rp__ps.is-ok, .rp__tag.is-ok { background: var(--ok-bg); color: var(--ok-ink); }
+.rp__ps.is-no, .rp__tag.is-no { background: var(--no-bg); color: var(--no-ink); }
+.rp__pick.is-pending { cursor: default; grid-template-columns: minmax(0, 1fr); border: 1px dashed var(--u-line-2); margin-top: 4px; }
+.rp__pick.is-pending small { white-space: normal; }
+.rp__main { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 12px; }
+.rp__meta { margin: 0; font: 12px/16px var(--font-mono); color: var(--u-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp__steps { position: relative; flex: none; display: flex; gap: 4px; margin: 0; padding: 2px; list-style: none; overflow-x: auto; scrollbar-width: thin; }
+.rp__step { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--u-line-2); border-radius: 4px; background: var(--u-bg); color: var(--u-muted); font: 500 12px/1 var(--font-text); white-space: nowrap; cursor: pointer; }
+.rp__step.is-todo { color: var(--u-soft); border-style: dashed; }
+.rp__step.is-todo i { opacity: .45; }
+.rp__step.is-current { border-color: var(--u-ink); color: var(--u-ink); box-shadow: inset 0 0 0 1px var(--u-ink); }
+.rp__step i { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; }
+.rp__step.is-ok i { color: var(--ok-ink); background: var(--ok-bg); }
+.rp__step.is-no i { color: var(--no-ink); background: var(--no-bg); }
+.rp__step.is-info i { color: var(--u-muted); background: var(--u-fill-2); }
+.rp svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rp__st.is-mono { font-family: var(--font-mono); font-weight: 400; }
+.rp__detail { flex: 1; min-height: 0; overflow: auto; padding: 12px 2px 4px; border-top: 1px solid var(--u-line); font-size: 13px; line-height: 20px; color: var(--u-ink); }
+.rp__detail p { margin: 0 0 8px; }
+.rp__dt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--u-muted); }
+.rp__tag { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 4px; font-weight: 500; color: var(--u-ink); background: var(--u-fill-2); }
+.rp__h { font-size: 12px; color: var(--u-muted); margin-top: 12px !important; }
+.rp__pre { margin: 0 0 8px; padding: 10px 12px; max-height: 240px; overflow: auto; border-radius: 4px; background: var(--u-fill); font: 12px/18px var(--font-mono); white-space: pre; color: var(--u-ink); }
+.rp__diff span { display: block; padding: 0 4px; }
+.rp__diff .d-add { background: var(--ok-bg); color: var(--ok-ink); }
+.rp__diff .d-del { background: var(--no-bg); color: var(--no-ink); }
+.rp__diff .d-at, .rp__diff .d-h { color: var(--u-muted); }
+.rp__scroll { overflow-x: auto; }
+.rp__table { width: 100%; min-width: 460px; border-collapse: collapse; font-size: 12px; }
+.rp__table th, .rp__table td { padding: 6px 8px; text-align: left; border-top: 1px solid var(--u-line); white-space: nowrap; }
+.rp__table thead th { border-top: 0; font-weight: 500; color: var(--u-muted); }
+.rp__table tr.is-culprit td { background: var(--no-bg); }
+.rp__flag { font-size: 11px; font-weight: 500; color: var(--no-ink); }
+.rp__controls { flex: none; display: flex; align-items: center; gap: 6px; padding-top: 10px; border-top: 1px solid var(--u-line); }
+.rp__btn { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--u-line-2); border-radius: 4px; background: var(--u-bg); color: var(--u-ink); cursor: pointer; }
+.rp__btn svg { width: 16px; height: 16px; }
+.rp__btn:hover { background: var(--u-fill); }
+.rp__btn--play { background: var(--u-ink); border-color: var(--u-ink); color: var(--u-bg); }
+.rp__btn--play:hover { background: color-mix(in oklab, var(--u-ink) 85%, var(--u-bg)); }
+.rp__count { margin-left: auto; font: 12px/1 var(--font-mono); color: var(--u-muted); }
+.rp__speed select { height: 40px; padding: 0 8px; border: 1px solid var(--u-line-2); border-radius: 4px; background: var(--u-bg); color: var(--u-ink); font: 500 12px var(--font-text); }
+.rp__empty { padding: 24px; }
+@media (max-width: 639px) {
+  .hero__art { padding: var(--s-3); }
+  .hero__art > .rp { height: 640px; }
+  .rp__body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .rp__side { border-right: 0; border-bottom: 1px solid var(--u-line); padding: 6px; }
+  .rp__label { display: none; }
+  .rp__picks { display: flex; overflow-x: auto; gap: 4px; }
+  .rp__pick { flex: none; width: 180px; }
+  .rp__pick.is-pending { margin-top: 0; }
+  .rp__main { padding: 10px; }
+}
+
+/* ---------------------------------------------------------------- when it can't fix it */
+.nf__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 var(--s-4); font-size: var(--t-small); color: var(--p-muted); }
+.nf__meta b { color: var(--p-ink); font-weight: 500; }
+.nf__list { margin: 0; padding: 0; list-style: none; counter-reset: nf; }
+.nf__list li { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--s-4); padding: var(--s-4) 0; border-top: 1px solid color-mix(in oklab, var(--p-ink) 12%, transparent); font-size: var(--t-small); }
+.nf__t { font-weight: 500; }
+.nf__list li.is-no .nf__t { color: var(--no-ink); }
+.nf__w { color: var(--p-ink); overflow-wrap: anywhere; }
+.nf__w code { font-size: 12px; }
+.nf__end { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: var(--s-4) 0 var(--s-5); padding-top: var(--s-4); border-top: 1px solid color-mix(in oklab, var(--p-ink) 12%, transparent); font-size: var(--t-small); }
+.nf .rp__tag svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+@media (max-width: 639px) { .nf__list li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* the replay keeps the page's own surface, not the hero frame's tinted ground */
+.rp.ui {
+  --u-bg: var(--p-bg); --u-ink: var(--p-ink); --u-muted: var(--p-muted);
+  --u-soft: color-mix(in oklab, var(--p-muted) 80%, var(--p-bg));
+  --u-fill: color-mix(in oklab, var(--p-ink) 3.5%, var(--p-bg));
+  --u-fill-2: color-mix(in oklab, var(--p-ink) 7%, var(--p-bg));
+  --u-line: color-mix(in oklab, var(--p-ink) 9%, transparent);
+  --u-line-2: color-mix(in oklab, var(--p-ink) 15%, transparent);
+  --u-border: color-mix(in oklab, var(--p-ink) 12%, transparent);
+  border: 1px solid var(--u-border); border-radius: var(--r-md, 6px);
+  box-shadow: 0 12px 24px -8px rgb(36 35 32 / .18), 0 32px 64px -24px rgb(36 35 32 / .22);
+}
+
+/* below 1024 the hero grows to hold the whole replay under its text */
+@media (max-width: 1023px) {
+  main > .hero { height: auto; min-height: 0; }
+  .hero__art { flex: none; overflow: visible; }
+}
+/* on a phone the run list stays (each row opens the replay); the diff follows under it */
+@media (max-width: 639px) {
+  #product .app.ui { grid-template-rows: auto auto; }
+  #product .app > .app__pane--list { display: block; max-height: 300px; overflow-y: auto; }
+  #product .app > .app__pane--list::after { display: none; }
+  #product .app > .app__pane + .app__pane { border-top: 1px solid var(--u-line); }
+}

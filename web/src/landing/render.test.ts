@@ -54,7 +54,7 @@ describe("diffs", () => {
 describe("page", () => {
   it("renders every block from the real data with no token left", () => {
     const html = renderPage(
-      "<!--@hero-rows--><!--@hero-card--><!--@history-rows--><!--@gcd-diff--><!--@terminal--><!--@feedback-card--><!--@review-card-->{{gcd.fastest_s}}",
+      "<!--@history-rows--><!--@gcd-diff--><!--@terminal--><!--@feedback-card--><!--@review-card-->{{gcd.fastest_s}}",
       data,
     );
     expect(html).not.toMatch(/\{\{|<!--@/);

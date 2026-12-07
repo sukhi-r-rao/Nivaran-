@@ -55,22 +55,12 @@
 <link rel="modulepreload" href="assets/moments/lib.js">
 <link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
 <style>
-  /* the hero's lit frame and its small result card (hero-collage) */
+  /* the hero's lit frame, which holds the replay */
   .hero__art { background:
       radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%),
       radial-gradient(60% 50% at 90% 100%, color-mix(in oklab, var(--ground-bg) 80%, var(--ground-accent)), transparent 70%),
       var(--ground-bg); }
-  .hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
-  .d-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: #4a463f; border-top: 1px solid rgb(0 0 0 / .06); }
-  .d-note__line:first-of-type { border-top: 0; }
-  .d-note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #e3ebe2; color: #3f6646; font-style: normal; font-size: 13px; font-weight: 500; }
-  .d-note__line i.warn { background: #f3e1df; color: #93413d; }
-  .d-note__line b { font-weight: 500; color: #242320; }
   .hero__proof { font-size: var(--t-small); color: var(--p-ink); }
-  .ly-piece--main .d-row { grid-template-columns: 36px minmax(0, 1fr) 64px 96px; }
-  .ly-piece--main .d-main { padding-right: var(--ly-cut-room); }
-  @media (max-width: 639px) { .ly-piece--main .d-row { grid-template-columns: 36px minmax(0, 1fr) 96px; } }
-  @media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
   /* the app frame (sections-library.md, app-frame) */
   .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
   .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
@@ -117,13 +107,6 @@
   /* a focus ring that reads on the ivory ground (the champagne one is 2.35:1) */
   :focus-visible { outline: 2px solid var(--p-ink) !important; outline-offset: 2px; }
   /* the hero window on a phone: two rows, no tabs, so nothing is cut */
-  @media (max-width: 639px) { .ly-piece--main .d-tabs, .ly-piece--main .d-row:nth-child(n+3) { display: none; } }
-  /* the hero window: rows stop above the summary card, so no row is cut under it */
-  .hero__art > .ly-piece--main { bottom: 200px; }
-  .hero__art > .ly-piece--main .ui-win__body { height: calc(100% - 44px); min-height: 0; }
-  .hero__art > .ly-piece--note { bottom: var(--s-6); }
-  @media (max-width: 1023px) { .hero__art { min-height: 420px; } .hero__art > .ly-piece--main { bottom: 170px; } .hero__art > .ly-piece--note { bottom: var(--s-4); } }
-  @media (max-width: 639px) { .hero__art { min-height: 300px; } .hero__art > .ly-piece--main { bottom: auto; } }
   .nav__gh { display: inline-flex; align-items: center; gap: 8px; }
   .nav__stars { font: 500 12px/1 var(--font-mono); color: var(--p-muted); }
   /* checklist: done steps tick, a failed patch gets a cross; nothing is struck through */
@@ -185,31 +168,8 @@
         <div class="btn-row"><a class="btn btn--primary" href="https://github.com/sukhi-r-rao/Nivaran-#1-setup-from-zero-windows-11">Install Nivaran<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#how">See how it works</a></div>
         <p class="hero__proof">The fastest of {{gcd.runs|words}} gcd repairs took {{gcd.fastest_s}} seconds on a laptop CPU, with no GPU.</p>
       </div>
-      <div class="hero__art span-6 start-7" role="img" aria-label="Nivaran's repair history with gcd verified, and the steps of that repair">
-        <div class="ly-piece ly-piece--main ui ui-panel ui-win" aria-hidden="true">
-          <div class="ui-win__bar"><span class="ui-dots"><i></i><i></i><i></i></span><span class="ui-win__crumb">Nivaran <i>/</i> <b>History</b></span></div>
-          <div class="ui-win__body">
-              <nav class="ui-win__side" aria-hidden="true">
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>New repair</span>
-                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>History</span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 13V8M8 13V3M13 13V6"/></svg>Results</span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M5 3v10M11 3v10M2.5 6h5M8.5 10h5"/></svg>Compare</span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2 8h3l1.5-4 3 8L11 8h3"/></svg>System</span>
-                <span class="ui-win__label">Benchmarks</span>
-                <span class="ui-win__nav"><span class="ui-win__hash">#</span>QuixBugs</span>
-                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Planted</span>
-                <span class="ui-win__nav"><span class="ui-win__hash">#</span>BugsInPy</span>
-              </nav>
-              <div class="ui-win__main">
-                <ul class="ui-win__rows">
-<!--@hero-rows-->
-                </ul>
-              </div>
-          </div>
-        </div>
-        <div class="ly-piece ly-piece--note d-card" aria-hidden="true" data-ly-steps="700">
-<!--@hero-card-->
-        </div>
+      <div class="hero__art span-6 start-7">
+<!--@replay-->
       </div>
     </div></div>
   </section>
@@ -220,7 +180,7 @@
         <h2 id="product-h" class="span-5">The run history keeps every patch</h2>
         <p class="span-6 start-7">Each run lists its bug, its setup and its verdict. Open one to read the diff Nivaran kept and the test that proved it. <a class="link" href="#results">Compare the seven setups</a></p>
       </div>
-      <div class="ui app fill" role="img" aria-label="Nivaran's run list beside the kept patch for gcd(), which swaps the arguments of the recursive call" data-ui-pause-host>
+      <div class="ui app fill" data-ui-pause-host>
         <div class="app__pane app__pane--list">
           <div class="ui ui-panel ui-win">
             <div class="ui-win__bar">
@@ -377,6 +337,20 @@
         <li>Recall@k, whether the faulty function is in the top k suspects, means most on Planted and BugsInPy.</li>
         <li>Only local runs are shown. Runs through the Claude API are not reproducible bit for bit.</li>
       </ul>
+    </div>
+  </section>
+
+  <section class="section" id="no-fix" aria-labelledby="no-fix-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <h2 id="no-fix-h">When Nivaran can't fix it</h2>
+          <p>Most repairs fail. This is a logged run that ended with no patch: what Nivaran tried, why each try failed, and what it left behind.</p>
+        </div>
+        <div class="span-6 start-7">
+<!--@no-fix-->
+        </div>
+      </div>
     </div>
   </section>
 

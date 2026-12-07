@@ -11,6 +11,7 @@ All notable changes. Dates are YYYY-MM-DD.
 - Removed the React landing page, the 3D lotus and constellation, GSAP, Lenis and React Three Fiber.
 
 ### Added
+- Landing page replay: the hero plays real logged runs step by step (reproduce, ranked suspects, each tool call and patch with its test result, the final diff or "Nothing kept"), with a run picker, play/pause, step back and forward, speed and restart; each step shows its pytest output, ranking, model reply or diff. History rows open their run in it. A new "When Nivaran can't fix it" section walks through a run that ended with no patch.
 - `scripts/build_site_data.py` writes `web/src/data/site.json` from `results/` (dataset counts, per-setup rates, Recall@k, McNemar, replayable runs); `npm run build` runs it first. Every number on the landing page now comes from that file, and missing values show as "pending".
 - BugsInPy setup: an image per requirements file, a timeout on every package install, and 24 verified bugs (thefuck and sanic) in `data/bugsinpy_verified.txt`.
 - Accounts for the web app: sign up or log in from the landing page and go straight to the app; log out from the sidebar. Passwords are hashed with scrypt; accounts live in `.nivaran_data/` (never committed).

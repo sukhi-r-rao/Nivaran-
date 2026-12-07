@@ -428,7 +428,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     data = build(offline=args.offline)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
+                        newline="\n")
     done = sum(v.get("status") == "done" for t in data["results"].values() for v in t.values())
     print(f"wrote {args.out.relative_to(ROOT)}: {len(data['runs'])} runs, "
           f"{done} finished setups, {len(data['pending_runs'])} replay slots pending")
