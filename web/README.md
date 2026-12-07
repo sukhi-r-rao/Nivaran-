@@ -1,12 +1,13 @@
 # Nivaran web
 
-The public landing page and the web app for Nivaran, in one Vite + React + TypeScript project.
+The public landing page and the web app for Nivaran, built by one Vite project.
 
-- `/` is the landing page: a 3D "code constellation" (three.js through React Three Fiber),
-  a scroll-pinned walk through the repair, and the facts about the project.
-- `/app` is the live app: run a repair on a benchmark bug or an uploaded project, watch every
-  step stream in, browse the history, the experiment results and the system status. It talks to
-  `python -m nivaran.server` (see `nivaran/server.py`).
+- `/` is the landing page, `index.html`: static HTML and CSS on the design-taste kit (copied into
+  `public/assets/` and loaded as plain files by `src/landing/kit.ts`), with a 3D repair scene in
+  three.js (`src/landing/repair3d.ts`) beside the four steps.
+- `/app` is the live app, `app.html` (React + TypeScript + Tailwind v4): run a repair on a
+  benchmark bug or an uploaded project, watch every step stream in, browse the history, the
+  experiment results and the system status. It talks to `python -m nivaran.server`.
 
 ## Run it
 
@@ -25,8 +26,10 @@ npm run build                       # writes web/dist/
 # then open http://127.0.0.1:8765 (landing) and http://127.0.0.1:8765/app
 ```
 
-The server only listens on localhost unless `NIVARAN_APP_PASSWORD` is set; with it, the app
-asks for the password and sends it as a bearer token. The API key (`NIVARAN_API_KEY`) never
+Open the site and use **Start a repair** or **Log in** to create an account or log in; you land in the app.
+Accounts are stored in `.nivaran_data/accounts.sqlite3` (git-ignored; passwords hashed with
+scrypt). The server only listens on localhost unless `NIVARAN_APP_PASSWORD` is set; then that
+password is also the access code needed to sign up. The API key (`NIVARAN_API_KEY`) never
 leaves the server.
 
 ## Palette and type
@@ -45,28 +48,29 @@ leaves the server.
 
 Champagne, Retry and Error are too light for small text on Warm Ivory, so `styles.css` adds
 darker "-ink" shades of the same hues for text there (4.5:1 or better); the base colours are
-used as fills on ivory and as text on Obsidian. Headings are Playfair Display, body and UI are
-Inter, code is JetBrains Mono.
+used as fills on ivory and as text on Obsidian. Type is Host Grotesk, code is JetBrains Mono;
+corners are sharp.
 
 ## Where things are
 
 | Path | What |
 |---|---|
-| `src/content.ts` | all landing-page copy |
-| `src/three/graph.ts` | the deterministic "codebase" graph (functions, files, calls) |
-| `src/three/Constellation.tsx` | the 3D scene; reads a plain `GraphState` every frame |
-| `src/three/state.ts` | the scene state that GSAP tweens (fault, scan, rank, tests, heal…) |
-| `src/landing/` | the landing sections; `Hero.tsx` plays the repair, `Story.tsx` scrubs it on scroll |
+| `index.html` | the landing page: markup, page CSS and all copy |
+| `public/assets/` | the design-taste kit (system, motion, layout, UI fragments, diagrams, icons) |
+| `src/landing/kit.ts` | loads the kit's scripts in order |
+| `src/landing/repair3d.ts` | the 3D repair scene in the "Four steps" section |
+| `app.html` | the app's page; mounts `src/main.tsx` |
+| `src/ui/AuthForm.tsx` | log in / sign up on `/app` |
 | `src/app/` | the app pages: `NewRepair`, `RunView` (live stream), `History`, `ResultsPage`, `SystemPage` |
 | `src/api.ts` | typed client for the API; progress arrives as newline-delimited JSON |
 
-three.js loads only with a 3D scene (its own chunk), and the canvases stop rendering when
-they are off screen. With `prefers-reduced-motion` the hero shows the finished repair, the
-story is a static list, and smooth scrolling is off. Without WebGL an SVG drawing stands in.
+three.js loads only on the landing page (its own chunk), and the scene renders only on screen.
+With `prefers-reduced-motion` it shows the finished repair, still; without WebGL, or when a
+shader fails to link, a drawn still stays in its place.
 
-## Results on the landing page
+## Results
 
-The landing page reads `results/metrics/metrics.csv` through `/api/results` and shows only
-configurations run on at least 10 bugs. Correct and overfitting rates appear only after the
-patches have been reviewed (`python -m experiments.review_sheet`); before that they are shown
-as unknown, never as 0.
+The landing page states fixed facts only (40 QuixBugs bugs, 32 planted bugs, 7 setups). The
+app's Results page reads `results/metrics/metrics.csv` through `/api/results` and lists every
+run with its N. Correct and overfitting rates appear only after the patches have been reviewed
+(`python -m experiments.review_sheet`); before that they are shown as unknown, never as 0.

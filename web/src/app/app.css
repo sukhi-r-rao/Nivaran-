@@ -45,7 +45,7 @@
   background: none;
   color: inherit;
   border: 1px solid rgb(245 241 233 / 0.25);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 7px 14px;
   font: 500 13px var(--font-sans);
 }
@@ -58,7 +58,7 @@
   align-items: center;
   gap: 12px;
   padding: 11px 12px;
-  border-radius: 12px;
+  border-radius: 4px;
   color: rgb(245 241 233 / 0.66);
   text-decoration: none;
   font-size: 14.5px;
@@ -88,7 +88,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: 4px;
   font-size: 12.5px;
   color: var(--color-retry);
   text-decoration: none;
@@ -226,7 +226,7 @@
   gap: 18px;
   align-content: start;
   padding: 24px;
-  border-radius: 20px;
+  border-radius: 6px;
   background: #fbf9f5;
   border: 1px solid var(--color-stone);
   min-width: 0;
@@ -249,14 +249,14 @@
   flex-wrap: wrap;
   padding: 4px;
   gap: 2px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--color-stone);
 }
 .seg button {
   border: 0;
   background: transparent;
   padding: 7px 14px;
-  border-radius: 999px;
+  border-radius: 4px;
   font: 500 13.5px var(--font-sans);
   color: rgb(36 35 32 / 0.7);
   cursor: pointer;
@@ -293,7 +293,7 @@
   color: var(--color-obsidian);
   background: var(--color-ivory);
   border: 1px solid var(--color-taupe);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 11px 14px;
   outline: none;
   transition:
@@ -309,7 +309,7 @@ textarea.input {
 }
 .note {
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: 4px;
   font-size: 14px;
   border: 1px solid;
 }
@@ -394,7 +394,7 @@ textarea.input {
 .pill {
   border: 1px solid var(--color-taupe);
   background: transparent;
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 5px 12px;
   font: 500 12.5px var(--font-sans);
   color: rgb(36 35 32 / 0.75);
@@ -422,7 +422,7 @@ textarea.input {
   gap: 3px;
   text-align: left;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 4px;
   border: 1px solid var(--color-stone);
   background: var(--color-ivory);
   cursor: pointer;
@@ -509,7 +509,7 @@ details[open] > summary {
   place-items: center;
   padding: 40px 20px;
   border: 1.5px dashed var(--color-taupe);
-  border-radius: 18px;
+  border-radius: 6px;
   background: var(--color-ivory);
   color: var(--color-obsidian);
   font: 15px var(--font-sans);
@@ -547,7 +547,7 @@ details[open] > summary {
 }
 .rail-bar {
   height: 5px;
-  border-radius: 5px;
+  border-radius: 3px;
   background: var(--color-stone);
   position: relative;
   overflow: hidden;
@@ -567,7 +567,7 @@ details[open] > summary {
   inset: 0;
   width: 40%;
   background: var(--color-champagne);
-  border-radius: 5px;
+  border-radius: 3px;
   animation: rail 1.3s ease-in-out infinite;
 }
 @keyframes rail {
@@ -607,7 +607,7 @@ details[open] > summary {
   gap: 14px;
 }
 .tcard {
-  border-radius: 20px;
+  border-radius: 6px;
   background: #fbf9f5;
   border: 1px solid var(--color-stone);
   overflow: hidden;
@@ -706,7 +706,7 @@ details[open] > summary {
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 4px;
   background: var(--color-ivory);
   border: 1px solid var(--color-stone);
   color: var(--color-obsidian);
@@ -738,7 +738,7 @@ details[open] > summary {
 }
 .s-bar {
   height: 6px;
-  border-radius: 6px;
+  border-radius: 3px;
   background: var(--color-stone);
   overflow: hidden;
 }
@@ -758,7 +758,7 @@ details[open] > summary {
 .src-tag {
   font-size: 10.5px;
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--color-stone);
   color: var(--color-neutral-ink);
 }
@@ -780,7 +780,7 @@ details[open] > summary {
   display: grid;
   gap: 12px;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: 6px;
   background: var(--color-ivory);
   border: 1px solid var(--color-stone);
   border-left: 3px solid var(--color-neutral);
@@ -879,7 +879,7 @@ details[open] > summary {
   display: grid;
   gap: 18px;
   padding: clamp(22px, 3vw, 34px);
-  border-radius: 24px;
+  border-radius: 6px;
   color: var(--color-ivory);
   background:
     radial-gradient(70% 90% at 100% 0%, rgb(107 143 113 / 0.3), transparent 60%),
@@ -953,7 +953,7 @@ details[open] > summary {
   display: grid;
   gap: 4px;
   padding: 20px 22px;
-  border-radius: 18px;
+  border-radius: 6px;
   background: #fbf9f5;
   border: 1px solid var(--color-stone);
 }
@@ -980,7 +980,7 @@ details[open] > summary {
 }
 .table-wrap {
   overflow-x: auto;
-  border-radius: 18px;
+  border-radius: 6px;
   border: 1px solid var(--color-stone);
   background: #fbf9f5;
 }
@@ -1028,7 +1028,7 @@ details[open] > summary {
   gap: 14px;
   justify-items: start;
   padding: 40px;
-  border-radius: 22px;
+  border-radius: 6px;
   border: 1px dashed var(--color-taupe);
 }
 .empty > p:first-child {
@@ -1071,7 +1071,7 @@ details[open] > summary {
   display: grid;
   gap: 10px;
   padding: 20px;
-  border-radius: 18px;
+  border-radius: 6px;
   background: #fbf9f5;
   border: 1px solid var(--color-stone);
 }
@@ -1095,7 +1095,7 @@ details[open] > summary {
 .bars-track i {
   display: block;
   height: 8px;
-  border-radius: 8px;
+  border-radius: 3px;
   min-width: 2px;
 }
 .bars-val {
@@ -1129,7 +1129,7 @@ details[open] > summary {
   gap: 8px;
   align-content: start;
   padding: 22px;
-  border-radius: 18px;
+  border-radius: 6px;
   background: #fbf9f5;
   border: 1px solid var(--color-stone);
   border-top: 3px solid var(--color-success);
@@ -1159,9 +1159,7 @@ details[open] > summary {
   display: grid;
   place-items: center;
   padding: 24px;
-  background:
-    radial-gradient(60% 60% at 50% 30%, rgb(182 155 114 / 0.18), transparent 70%),
-    var(--color-obsidian);
+  background: var(--color-stone);
 }
 .gate-card {
   width: min(440px, 100%);
@@ -1169,7 +1167,7 @@ details[open] > summary {
   gap: 16px;
   justify-items: start;
   padding: 34px;
-  border-radius: 24px;
+  border-radius: 6px;
   background: rgb(46 45 41 / 0.8);
   border: 1px solid rgb(245 241 233 / 0.08);
 }
@@ -1199,7 +1197,7 @@ details[open] > summary {
   gap: 10px;
 }
 
-/* Log-in screen: a light card on the dark background, same form as the landing page. */
+/* Log-in screen: a light card on the landing page's stone ground. */
 .gate-auth {
   background: var(--color-ivory) !important;
   color: var(--color-obsidian);
@@ -1261,7 +1259,7 @@ details[open] > summary {
   margin-left: auto;
   flex: none;
   border: 1px solid rgb(245 241 233 / 0.18);
-  border-radius: 999px;
+  border-radius: 4px;
   background: none;
   padding: 5px 11px;
   font: 500 12px var(--font-sans);

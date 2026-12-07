@@ -412,12 +412,16 @@ async def not_found(request: Request) -> JSONResponse:
 
 
 async def site(request: Request) -> Response:
-    """The built web front end, with index.html for client-side routes."""
+    """The built web front end: the landing page (index.html) and the app (app.html, for /app
+    and every path under it, which the app routes on the client)."""
     dist: Path = request.app.state.dist
     rel = request.path_params.get("path", "")
     target = (dist / rel).resolve()
     if rel and target.is_file() and dist.resolve() in target.parents:
         return FileResponse(target)
+    app_page = dist / "app.html"
+    if (rel == "app" or rel.startswith("app/")) and app_page.exists():
+        return FileResponse(app_page)
     index = dist / "index.html"
     if index.exists():
         return FileResponse(index)

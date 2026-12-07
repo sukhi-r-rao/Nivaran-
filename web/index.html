@@ -1,24 +1,515 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nivaran · Test-verified bug repair for Python</title>
-    <meta
-      name="description"
-      content="Nivaran finds the faulty function in a Python project, rewrites it with a language model and keeps the fix only when the tests pass."
-    />
-    <meta name="theme-color" content="#242320" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400..700;1,400..600&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sand" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivaran: Python bug repair, kept when your tests pass</title>
+<meta name="description" content="Nivaran ranks the functions behind a failing pytest test, has Qwen2.5-Coder rewrite the top one and keeps the patch only when your whole suite passes in Docker.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nivaran: Python bug repair, kept when your tests pass">
+<meta property="og:description" content="A local model rewrites the faulty function. Your pytest suite, run in Docker, decides whether the patch stays.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f5f1e9">
+<!-- <link rel="canonical" href="https://[the project's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<link rel="stylesheet" href="assets/layout/hero-window.css">
+<style>
+:root {
+  --p-bg: #f5f1e9; --p-surface: #e9e3d9; --p-ink: #242320; --p-muted: #635e57;
+  --p-accent: #b69b72; --p-accent-ink: #111111; --p-action: #b69b72; --p-action-ink: #111111;
+  --p-inv-bg: #242320; --p-inv-surface: #302f2c; --p-inv-ink: #f5f1e9; --p-inv-muted: #9e9c96;
+  --p-inv-accent: #b69b72; --p-inv-accent-ink: #111111; --p-inv-action: #b69b72; --p-inv-action-ink: #111111;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/diff-review/fragment.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/chat/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<link rel="stylesheet" href="assets/moments/counter-rolls/moment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
+<style>
+  /* the hero's lit frame and its small result card (hero-collage) */
+  .hero__art { background:
+      radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%),
+      radial-gradient(60% 50% at 90% 100%, color-mix(in oklab, var(--ground-bg) 80%, var(--ground-accent)), transparent 70%),
+      var(--ground-bg); }
+  .hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+  .d-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: #4a463f; border-top: 1px solid rgb(0 0 0 / .06); }
+  .d-note__line:first-of-type { border-top: 0; }
+  .d-note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #e3ebe2; color: #3f6646; font-style: normal; font-size: 13px; font-weight: 500; }
+  .d-note__line i.warn { background: #f3e1df; color: #93413d; }
+  .d-note__line b { font-weight: 500; color: #242320; }
+  .hero__proof { font-size: var(--t-small); color: var(--p-ink); }
+  .ly-piece--main .d-row { grid-template-columns: 36px minmax(0, 1fr) 64px 96px; }
+  .ly-piece--main .d-main { padding-right: var(--ly-cut-room); }
+  @media (max-width: 639px) { .ly-piece--main .d-row { grid-template-columns: 36px minmax(0, 1fr) 96px; } }
+  @media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
+  /* the app frame (sections-library.md, app-frame) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  /* the feature panels */
+  #parts .panel { --p-h: 300px; }
+  @media (max-width: 639px) { #parts .panel { --p-h: 180px; } #parts .panel:has(.dg) { --p-h: 220px; } }
+  /* the repair in 3D: the frame, the still under the canvas, the step list beside it */
+  .repair3d { position: relative; overflow: hidden; border-radius: var(--r-lg); background: var(--p-surface); align-self: stretch; min-height: 560px; }
+  @media (max-width: 1023px) { .repair3d { min-height: 420px; } }
+  @media (max-width: 639px) { .repair3d { min-height: 420px; } }
+  .repair3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .repair3d__still { position: absolute; inset: 0; width: 100%; height: 100%; padding: 8%; }
+  .repair3d.is-live .repair3d__still { visibility: hidden; }
+  .repair3d .repair3d__pause { position: absolute; right: 16px; bottom: 16px; z-index: 2; min-width: 44px; height: 44px; padding: 0 16px; border-radius: var(--r-btn); border: 1px solid color-mix(in oklab, var(--p-ink) 18%, transparent); background: var(--p-bg); color: var(--p-ink); font: 500 var(--t-small)/1 var(--font-text); cursor: pointer; }
+  .steps-3d { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; gap: 0; counter-reset: st; }
+  .steps-3d li { padding: var(--s-5) 0; border-top: 1px solid color-mix(in oklab, var(--p-ink) 14%, transparent); }
+  .steps-3d li:last-child { border-bottom: 1px solid color-mix(in oklab, var(--p-ink) 14%, transparent); }
+  .steps-3d h3 { font-size: var(--t-card); margin: 0 0 var(--s-1); display: flex; gap: var(--s-3); align-items: baseline; }
+  .steps-3d h3 span { font: 500 var(--t-label)/1 var(--font-mono); color: var(--p-muted); }
+  .steps-3d p { margin: 0; }
+  .steps-3d li.is-current h3 span { color: var(--p-ink); }
+  .steps-3d li.is-current { border-top-color: var(--p-ink); }
+  /* the tools it works with, under the questions' heading */
+  .works-with { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+  .works-with li { display: flex; align-items: center; gap: var(--s-3); font-size: var(--t-body); }
+  .works-with img { width: 32px; height: 32px; flex: none; }
+  /* a focus ring that reads on the ivory ground (the champagne one is 2.35:1) */
+  :focus-visible { outline: 2px solid var(--p-ink) !important; outline-offset: 2px; }
+  /* the hero window on a phone: two rows, no tabs, so nothing is cut */
+  @media (max-width: 639px) { .ly-piece--main .d-tabs, .ly-piece--main .d-row:nth-child(n+3) { display: none; } }
+  /* the hero window: rows stop above the summary card, so no row is cut under it */
+  .hero__art > .ly-piece--main { bottom: 200px; }
+  .hero__art > .ly-piece--main .ui-win__body { height: calc(100% - 44px); min-height: 0; }
+  .hero__art > .ly-piece--note { bottom: var(--s-6); }
+  @media (max-width: 1023px) { .hero__art { min-height: 420px; } .hero__art > .ly-piece--main { bottom: 170px; } .hero__art > .ly-piece--note { bottom: var(--s-4); } }
+  @media (max-width: 639px) { .hero__art { min-height: 300px; } .hero__art > .ly-piece--main { bottom: auto; } }
+  .nav__gh { display: inline-flex; align-items: center; gap: 8px; }
+  .nav__stars { font: 500 12px/1 var(--font-mono); color: var(--p-muted); }
+  /* checklist: done steps tick, a failed patch gets a cross; nothing is struck through */
+  #parts .ui-check__label::after { display: none; }
+  #parts .ui-check[data-fail].is-done .ui-check__box { background: #c96b6b; }
+  #parts .ui-check[data-fail] .ui-check__box path { stroke-dasharray: 18; stroke-dashoffset: 18; }
+  #parts .ui-check[data-fail].is-done .ui-check__box path { stroke-dashoffset: 0; }
+  /* the reviewer's verdict, read-only */
+  .verdict { width: 400px; max-width: 100%; }
+  .verdict .ui-head { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--u-line); }
+  .verdict .ui-meta { margin-left: auto; }
+  .verdict__body { margin: 0; padding: 8px 16px 14px; font-size: 13px; line-height: 20px; }
+  .verdict__body > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--u-line); }
+  .verdict__body > div:first-child { border-top: 0; }
+  .verdict__body dt { color: var(--u-muted); }
+  .verdict__body dd { margin: 0; color: var(--u-ink); }
+  .verdict__chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; font-weight: 500; }
+  .verdict__chip.is-ok { background: #e3ebe2; color: #3f6646; }
+  .verdict__chip.is-no { background: #f3e1df; color: #93413d; }
+  /* the setups table */
+  .setups { margin-top: var(--s-7); }
+  .setups .rows__name { font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+<!-- type: software (developer tool)
+     deal: hero collage, nav nav-centre (nav-cards dealt; no photographs, so dealt again), close close-type,
+     footer footer-columns, rhythm space, buttons arrow, mark: the client's own lotus logo, ground sand
+     palette: the owner's brand palette (warm ivory, obsidian, champagne) through start.mjs brand; type host (Host Grotesk + JetBrains Mono)
+     effect: the repair in 3D (three.js, the brief asks for 3D) in #how's [data-visual] frame
+     moments: counter-rolls in #results -->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><img src="favicon.svg" alt="" width="28" height="28">Nivaran</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#product">Product</a></div>
+      <div class="nav__item"><a class="nav__link" href="#how">How it works</a></div>
+      <div class="nav__item"><a class="nav__link" href="#parts">Under the hood</a></div>
+      <div class="nav__item"><a class="nav__link" href="#results">Results</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link nav__gh" href="https://github.com/sukhi-r-rao/Nivaran-" data-gh-link><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub<span class="nav__stars" data-gh-stars hidden></span></a>
+      <a class="btn btn--primary" href="https://github.com/sukhi-r-rao/Nivaran-#1-setup-from-zero-windows-11">Install Nivaran</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">Python bug repair, kept when your tests pass</h1>
+        <p class="hero__lead">Point Nivaran at a failing pytest test. It ranks every function, has Qwen2.5-Coder rewrite the likeliest culprit and reruns your suite in Docker.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="https://github.com/sukhi-r-rao/Nivaran-#1-setup-from-zero-windows-11">Install Nivaran<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#how">See how it works</a></div>
+        <p class="hero__proof">The fastest gcd repair took 94 seconds on a laptop CPU, with no GPU.</p>
+      </div>
+      <div class="hero__art span-6 start-7" role="img" aria-label="Nivaran's repair history with gcd verified, and the steps of that repair">
+        <div class="ly-piece ly-piece--main ui ui-panel ui-win" aria-hidden="true">
+          <div class="ui-win__bar"><span class="ui-dots"><i></i><i></i><i></i></span><span class="ui-win__crumb">Nivaran <i>/</i> <b>History</b></span></div>
+          <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>New repair</span>
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>History</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 13V8M8 13V3M13 13V6"/></svg>Results</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M5 3v10M11 3v10M2.5 6h5M8.5 10h5"/></svg>Compare</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2 8h3l1.5-4 3 8L11 8h3"/></svg>System</span>
+                <span class="ui-win__label">Benchmarks</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>QuixBugs</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Planted</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>BugsInPy</span>
+              </nav>
+              <div class="ui-win__main">
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="1">QB</span><span class="ui-win__who">gcd()</span><span class="ui-win__sub">quixbugs · pipeline</span><span class="ui-win__st is-done">Verified</span><span class="ui-win__age ly-cut-hide">1 try</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="1">QB</span><span class="ui-win__who">sqrt()</span><span class="ui-win__sub">quixbugs · B5</span><span class="ui-win__st is-done">Verified</span><span class="ui-win__age ly-cut-hide">2 tries</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="3">BP</span><span class="ui-win__who">get_new_command()</span><span class="ui-win__sub">bugsinpy · thefuck-1</span><span class="ui-win__st">Testing</span><span class="ui-win__age ly-cut-hide">3 tries</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="4">PL</span><span class="ui-win__who">parse_query()</span><span class="ui-win__sub">planted · fastopenapi</span><span class="ui-win__st is-done">Verified</span><span class="ui-win__age ly-cut-hide">1 try</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="4">PL</span><span class="ui-win__who">to_html()</span><span class="ui-win__sub">planted · tdom</span><span class="ui-win__st is-you">No patch</span><span class="ui-win__age ly-cut-hide">4 tries</span></li>
+                </ul>
+              </div>
+          </div>
+        </div>
+        <div class="ly-piece ly-piece--note d-card" aria-hidden="true" data-ly-steps="700">
+          <div class="d-card__row"><h5>Repair of gcd()</h5><span class="d-chip" data-step data-step-at="4">Verified</span></div>
+          <div class="d-note__line" data-step><i class="warn">!</i><span><b>5 of 6 tests fail</b> on the buggy code</span></div>
+          <div class="d-note__line" data-step><i>✓</i><span><b>gcd()</b> ranked first of 5 suspects</span></div>
+          <div class="d-note__line" data-step><i>✓</i><span>Patch kept, <b>all tests pass</b></span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="product" aria-labelledby="product-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <h2 id="product-h" class="span-5">The run history keeps every patch</h2>
+        <p class="span-6 start-7">Each run lists its bug, its setup and its verdict. Open one to read the diff Nivaran kept and the test that proved it. <a class="link" href="#results">Compare the seven setups</a></p>
+      </div>
+      <div class="ui app fill" role="img" aria-label="Nivaran's run list beside the kept patch for gcd(), which swaps the arguments of the recursive call" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Running" data-work="Testing" data-done="Verified">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Nivaran <i>/</i> <b>History</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>New repair</span>
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>History</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 13V8M8 13V3M13 13V6"/></svg>Results</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M5 3v10M11 3v10M2.5 6h5M8.5 10h5"/></svg>Compare</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2 8h3l1.5-4 3 8L11 8h3"/></svg>System</span>
+                <span class="ui-win__label">Benchmarks</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>QuixBugs</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Planted</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>BugsInPy</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Bug</span><span>Function</span><span>Status</span><span>Time</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">QB</span><span class="ui-win__who">quixbugs/gcd</span><span class="ui-win__sub">gcd() · B4-3 · +1 −1</span><span class="ui-win__st is-done" data-st>Verified</span><span class="ui-win__age">94s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">QB</span><span class="ui-win__who">quixbugs/sqrt</span><span class="ui-win__sub">sqrt() · B5 · +1 −1</span><span class="ui-win__st is-done" data-st>Verified</span><span class="ui-win__age">1m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">BP</span><span class="ui-win__who">bugsinpy/thefuck-1</span><span class="ui-win__sub">get_new_command() · B4-3</span><span class="ui-win__st" data-st>Testing</span><span class="ui-win__age">2m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">PL</span><span class="ui-win__who">planted/fastopenapi-07</span><span class="ui-win__sub">parse_query() · B3 · +2 −2</span><span class="ui-win__st is-done" data-st>Verified</span><span class="ui-win__age">58s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">PL</span><span class="ui-win__who">planted/tdom-12</span><span class="ui-win__sub">to_html() · B5+ · 4 tries</span><span class="ui-win__st is-you" data-st>No patch</span><span class="ui-win__age">6m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">QB</span><span class="ui-win__who">quixbugs/bitcount</span><span class="ui-win__sub">bitcount() · B3 · +1 −1</span><span class="ui-win__st is-done" data-st>Verified</span><span class="ui-win__age">37s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">BP</span><span class="ui-win__who">bugsinpy/thefuck-9</span><span class="ui-win__sub">get_new_command() · B5</span><span class="ui-win__st" data-st>Running</span><span class="ui-win__age">3m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">QB</span><span class="ui-win__who">quixbugs/flatten</span><span class="ui-win__sub">flatten() · B4-1 · +1 −1</span><span class="ui-win__st is-done" data-st>Verified</span><span class="ui-win__age">44s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">PL</span><span class="ui-win__who">planted/tdom-03</span><span class="ui-win__sub">escape() · B2 · +1 −1</span><span class="ui-win__st is-done" data-st>Verified</span><span class="ui-win__age">49s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">QB</span><span class="ui-win__who">quixbugs/hanoi</span><span class="ui-win__sub">hanoi() · B1 · 3 tries</span><span class="ui-win__st is-you" data-st>No patch</span><span class="ui-win__age">4m</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel ui-diff" data-ui="diff-review">
+            <div class="ui-diff__head">
+              <svg class="ui-icon ui-diff__fold" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.25 3.5 3.5 3.5-3.5"/></svg>
+              <span class="ui-diff__tool" aria-hidden="true"><img data-icon="python" src="assets/icons/python.svg" alt=""></span>
+              <span class="ui-diff__repo">quixbugs</span><i class="ui-diff__slash" aria-hidden="true">/</i>
+              <span class="ui-diff__path"><span class="ui-diff__dir">python_programs/</span><b>gcd.py</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-diff__stat"><b class="is-add"><span class="ui-diff__was">+0</span><span class="ui-diff__now">+1</span></b><b class="is-del"><span class="ui-diff__was">&minus;0</span><span class="ui-diff__now">&minus;1</span></b><span class="ui-diff__bar" aria-hidden="true"><i class="is-add"></i><i class="is-del"></i></span></span>
+            </div>
+            <div class="ui-diff__hunk"><span>@@ -1,6 +1,6 @@</span> <em class="ui-diff__sig">def gcd(a, b):</em></div>
+            <div class="ui-diff__lines">
+              <div class="ui-diff__ln"><i>1</i><i>1</i><span class="ui-diff__code" data-i="0"><span class="k">def</span> <span class="f">gcd</span>(a, b):</span></div>
+              <div class="ui-diff__ln"><i>2</i><i>2</i><span class="ui-diff__code" data-i="1"><span class="ui-diff__ind">    </span><span class="k">if</span> b == <span class="n">0</span>:</span></div>
+              <div class="ui-diff__ln"><i>3</i><i>3</i><span class="ui-diff__code" data-i="2"><span class="ui-diff__ind">        </span><span class="k">return</span> a</span></div>
+              <div class="ui-diff__ln"><i>4</i><i>4</i><span class="ui-diff__code" data-i="1"><span class="ui-diff__ind">    </span><span class="k">else</span>:</span></div>
+              <div class="ui-diff__ln is-target" data-diff-target><i>5</i><i>5</i><span class="ui-diff__code" data-i="2"><span class="ui-diff__ind">        </span><span class="k">return</span> <span class="f">gcd</span>(<mark class="ui-diff__w">a % b, b</mark>)</span></div>
+              <div class="ui-diff__sug" data-diff-sug><div class="ui-diff__ln is-add"><i></i><i>5</i><span class="ui-diff__code" data-i="2"><span class="ui-diff__ind">        </span><span class="k">return</span> <span class="f">gcd</span>(<mark class="ui-diff__w">b, a % b</mark>)</span></div></div>
+              <div class="ui-diff__thread">
+                <div class="ui-diff__by">
+                  <span class="ui-avatar" data-tone="2">NV</span>
+                  <span class="ui-diff__name">Nivaran</span>
+                  <span class="ui-diff__time">1 try</span>
+                  <span class="ui-spacer"></span>
+                  <span class="ui-diff__act" data-diff-act>
+                    <button class="ui-btn ui-btn--sm ui-diff__apply" type="button" tabindex="-1" data-diff-apply><span class="ui-diff__lbl">Keep patch</span><i class="ui-diff__spin" aria-hidden="true"></i></button>
+                    <span class="ui-chip ui-diff__done"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 8.4 2.6 2.6L12 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Kept</span>
+                  </span>
+                </div>
+                <div class="ui-diff__msg">Swaps the arguments of the recursive call. <code>test_gcd</code> passes and no other test breaks.</div>
+              </div>
+              <div class="ui-diff__ln"><i>6</i><i>6</i><span class="ui-diff__code" data-i="0"></span></div>
+            </div>
+            <div class="ui-diff__hunk"><span>@@ python_testcases/test_gcd.py</span> <em class="ui-diff__sig">unchanged</em></div>
+            <div class="ui-diff__lines">
+              <div class="ui-diff__ln"><i>1</i><i>1</i><span class="ui-diff__code" data-i="0"><span class="k">import</span> pytest</span></div>
+              <div class="ui-diff__ln"><i>2</i><i>2</i><span class="ui-diff__code" data-i="0"><span class="k">from</span> load_testdata <span class="k">import</span> load_json_testcases</span></div>
+              <div class="ui-diff__ln"><i>3</i><i>3</i><span class="ui-diff__code" data-i="0"></span></div>
+              <div class="ui-diff__ln"><i>4</i><i>4</i><span class="ui-diff__code" data-i="0"><span class="k">if</span> pytest.use_correct:</span></div>
+              <div class="ui-diff__ln"><i>5</i><i>5</i><span class="ui-diff__code" data-i="1"><span class="ui-diff__ind">    </span><span class="k">from</span> correct_python_programs.gcd <span class="k">import</span> gcd</span></div>
+              <div class="ui-diff__ln"><i>6</i><i>6</i><span class="ui-diff__code" data-i="0"><span class="k">else</span>:</span></div>
+              <div class="ui-diff__ln"><i>7</i><i>7</i><span class="ui-diff__code" data-i="1"><span class="ui-diff__ind">    </span><span class="k">from</span> python_programs.gcd <span class="k">import</span> gcd</span></div>
+              <div class="ui-diff__ln"><i>8</i><i>8</i><span class="ui-diff__code" data-i="0"></span></div>
+              <div class="ui-diff__ln"><i>9</i><i>9</i><span class="ui-diff__code" data-i="0"></span></div>
+              <div class="ui-diff__ln"><i>10</i><i>10</i><span class="ui-diff__code" data-i="0">testdata = <span class="f">load_json_testcases</span>(gcd.__name__)</span></div>
+              <div class="ui-diff__ln"><i>11</i><i>11</i><span class="ui-diff__code" data-i="0"></span></div>
+              <div class="ui-diff__ln"><i>12</i><i>12</i><span class="ui-diff__code" data-i="0"></span></div>
+              <div class="ui-diff__ln"><i>13</i><i>13</i><span class="ui-diff__code" data-i="0">@pytest.mark.<span class="f">parametrize</span>(<span class="s">"input_data,expected"</span>, testdata)</span></div>
+              <div class="ui-diff__ln"><i>14</i><i>14</i><span class="ui-diff__code" data-i="0"><span class="k">def</span> <span class="f">test_gcd</span>(input_data, expected):</span></div>
+              <div class="ui-diff__ln"><i>15</i><i>15</i><span class="ui-diff__code" data-i="1"><span class="ui-diff__ind">    </span><span class="k">assert</span> <span class="f">gcd</span>(*input_data) == expected</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" style="--hm: 2" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-5">
+          <h2 id="how-h">How a repair runs, in four steps</h2>
+          <ol class="steps-3d" data-steps-3d>
+            <li class="is-current"><h3><span>01</span>Reproduce the bug in Docker</h3><p>pytest runs in a container with no network. Nivaran keeps the failing test and its stack trace.</p></li>
+            <li><h3><span>02</span>Rank the functions behind the bug</h3><p>Three rankings, by stack trace, BM25 and embeddings, merge into one list of suspects.</p></li>
+            <li><h3><span>03</span>Repair the top suspect</h3><p>Qwen2.5-Coder 7B rewrites one function. A failing patch goes back to it with the pytest output.</p></li>
+            <li><h3><span>04</span>Keep the repair if pytest passes</h3><p>The whole suite runs again. One failing test, and the patch is thrown away.</p></li>
+          </ol>
+        </div>
+        <div class="repair3d span-6 start-7" data-visual data-repair3d role="img" aria-label="Lines of a Python file in 3D: one line turns red, a scan finds it, it turns over into the fixed line and six tests light up green">
+          <svg class="repair3d__still" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="20" y="10" width="360" height="236" rx="4" fill="#efe9df"/><rect x="40" y="26" width="186" height="10" rx="2" fill="#d8cfc0"/><rect x="62" y="45" width="240" height="10" rx="2" fill="#d8cfc0"/><rect x="84" y="64" width="144" height="10" rx="2" fill="#e2dacd"/><rect x="62" y="83" width="174" height="10" rx="2" fill="#d8cfc0"/><rect x="84" y="102" width="210" height="10" rx="2" fill="#6b8f71"/><rect x="40" y="121" width="168" height="10" rx="2" fill="#e2dacd"/><rect x="40" y="140" width="252" height="10" rx="2" fill="#d8cfc0"/><rect x="62" y="159" width="120" height="10" rx="2" fill="#d8cfc0"/><rect x="62" y="178" width="198" height="10" rx="2" fill="#e2dacd"/><rect x="84" y="197" width="156" height="10" rx="2" fill="#d8cfc0"/><rect x="40" y="216" width="222" height="10" rx="2" fill="#d8cfc0"/><rect x="60" y="262" width="24" height="24" rx="2" fill="#6b8f71"/><rect x="110" y="262" width="24" height="24" rx="2" fill="#6b8f71"/><rect x="160" y="262" width="24" height="24" rx="2" fill="#6b8f71"/><rect x="210" y="262" width="24" height="24" rx="2" fill="#6b8f71"/><rect x="260" y="262" width="24" height="24" rx="2" fill="#6b8f71"/><rect x="310" y="262" width="24" height="24" rx="2" fill="#6b8f71"/></svg>
+          <button class="repair3d__pause" type="button" data-repair3d-pause aria-pressed="false">Pause</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="parts" aria-labelledby="parts-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="parts-h">Inside a repair. <span class="muted">Each part can be switched off to measure what it adds.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Docker runs every test offline</h3>
+            <p>No network, a read-only root, capped CPU and memory. Each test gets 10 seconds; an endless loop is killed.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="21">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:460px;--ax:max(24px, 50% - 230px);--ay:48px;--ay-sm:16px" data-ui-loop>
+                <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                  <div class="ui-term__head">
+                    <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="ui-term__title">nivaran-sandbox</span>
+                    <span class="ui-meta">docker</span>
+                    <span class="ui-spacer"></span>
+                    <span class="ui-chip ui-chip--plain ui-term__branch">no network</span>
+                  </div>
+                  <div class="ui-term__screen" data-term-screen>
+                    <div class="ui-term__track" data-term-track>
+                      <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/<span class="ui-term__up">quixbugs/</span>gcd</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>pytest -q</span></div>
+                      <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>6 of 6 tests</span></div>
+                      <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">python_programs/gcd.py</span><span class="ui-term__n">patched</span><span class="ui-term__t">+1 −1</span></div>
+                      <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">python_testcases/test_gcd.py</span><span class="ui-term__n">unchanged</span><span class="ui-term__t"></span></div>
+                      <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">python_testcases/load_testdata.py</span><span class="ui-term__n">unchanged</span><span class="ui-term__t"></span></div>
+                      <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
+                      <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Tests</span><span class="ui-term__val">6 passed</span><span class="ui-term__dim">(6)</span></div>
+                      <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Verified</b><span class="ui-term__dim">patch kept</span></div>
+                      <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">~/<span class="ui-term__up">quixbugs/</span>gcd</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+                    </div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Three rankings point to the bug</h3>
+            <p>Stack trace, BM25 and qwen3 embeddings each rank the code. Reciprocal rank fusion merges the three lists.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="34">
+              <div class="dg" data-diagram><script type="application/json">{"layout":"lanes","alt":"A failing test goes to the ranker, which scores every function by stack trace, keywords and meaning.","input":{"label":"Test","icon":"python","sub":"test_gcd"},"core":{"label":"Ranker","icon":"ui:search"},"lanes":[{"label":"Trace","icon":"ui:list","done":true,"sub":"gcd.py:5"},{"label":"BM25","icon":"ui:search","done":true,"sub":"gcd, modulo"},{"label":"Vector","icon":"ollama","done":true,"sub":"qwen3"}]}</script></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Test errors go back for a new repair</h3>
+          <p>A failing patch returns to the model with its pytest output. B4-1 allows one more try, B4-3 three.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="52">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 200px);--ay-sm:calc(100% - 180px)">
+              <div class="ui ui-panel ui-checks" data-ui="checklist">
+                <div class="ui-checks__head"><div class="ui-title">Repair of sqrt()</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>3 of 4</div></div>
+                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.75"></i></div>
+                <ul class="ui-checks__list">
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Bug reproduced, 1 test fails</span></li>
+                  <li class="ui-check is-done" data-fail><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6"/></svg></span><span class="ui-check__label">Patch 1 fails: endless loop</span></li>
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Error sent back to the model</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Patch 2: all tests pass</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>A reviewer rejects patches that cheat</h3>
+          <p>In B5+, a patch that hard-codes the test input or hides the error is rejected, even when it passes.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="77">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px">
+              <div class="ui ui-panel verdict" data-verdict>
+                <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Reviewer</div><span class="ui-meta">B5+ · automatic</span></div>
+                <dl class="verdict__body">
+                  <div><dt>Patch</dt><dd><code>python_programs/gcd.py</code> · +1 −1</dd></div>
+                  <div><dt>Verdict</dt><dd><span class="verdict__chip is-ok">Approve</span></dd></div>
+                  <div><dt>Reason</dt><dd>Swaps the arguments in <b>gcd()</b>; no special case for the test input.</dd></div>
+                </dl>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="results" style="--hm: 2" aria-labelledby="results-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="results-h">Seven setups, run on the same bugs</h2>
+        <p>Each setup adds one part to the one before. A patch that passes is plausible; it counts as correct only after a person has read it.</p>
+      </div>
+      <div class="grid" data-moment="counter-rolls">
+        <div class="span-3"><p class="t-stat">40</p><p class="t-small muted">QuixBugs bugs, one function each</p></div>
+        <div class="span-3"><p class="t-stat">32</p><p class="t-small muted">planted bugs in tdom and fastopenapi</p></div>
+        <div class="span-3"><p class="t-stat">7</p><p class="t-small muted">setups, from no context to the reviewer</p></div>
+        <div class="span-3"><p class="t-stat">6</p><p class="t-small muted">tools the debug agent can call, in 10 steps at most</p></div>
+      </div>
+      <div class="grid setups">
+        <ul class="rows span-6">
+          <li><span class="rows__name">B0</span><p>The bug report and nothing else</p><span class="rows__value">No context</span></li>
+          <li><span class="rows__name">B1</span><p>The whole buggy file in the prompt</p><span class="rows__value">Whole file</span></li>
+          <li><span class="rows__name">B2</span><p>Embedding search over the code</p><span class="rows__value">Plain RAG</span></li>
+          <li><span class="rows__name">B3</span><p>Stack trace, BM25 and embeddings, fused</p><span class="rows__value">Code-aware RAG</span></li>
+        </ul>
+        <ul class="rows span-6">
+          <li><span class="rows__name">B4</span><p>B3 plus the test errors sent back</p><span class="rows__value">Feedback</span></li>
+          <li><span class="rows__name">B5</span><p>A debug agent with six tools</p><span class="rows__value">Agent</span></li>
+          <li><span class="rows__name">B5+</span><p>The agent with a test-writer and a reviewer</p><span class="rows__value">Agent and reviewer</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <h2 id="faq-h">Questions</h2>
+          <p>Nivaran is Hindi and Sanskrit for remedy. Here is what people ask before they point it at their own code.</p>
+          <ul class="works-with" aria-label="Works with">
+            <li><img data-icon="python" src="assets/icons/python.svg" alt="" width="32" height="32">Python 3.10+</li>
+            <li><img data-icon="pytest" src="assets/icons/pytest.svg" alt="" width="32" height="32">pytest</li>
+            <li><img data-icon="docker" src="assets/icons/docker.svg" alt="" width="32" height="32">Docker</li>
+            <li><img data-icon="ollama" src="assets/icons/ollama.svg" alt="" width="32" height="32">Ollama</li>
+          </ul>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Does my Python code leave my machine?</h3><p>No. Nivaran is a local, open-source tool. The default model runs in Ollama on your computer, and the tests run in a local Docker container with no network.</p></div>
+                    <div class="faq__item"><h3>Does a repair need a GPU?</h3><p>No. The gcd repair took 94 seconds on a laptop CPU with Qwen2.5-Coder 7B.</p></div>
+          <div class="faq__item"><h3>Can a repair use Claude?</h3><p>Yes. Set NIVARAN_API_KEY in your shell; it is never logged or written to disk.</p></div>
+          <div class="faq__item"><h3>What if no repair passes?</h3><p>Nothing is kept. You see every attempt with its test output, so you can take it from there.</p></div>
+          <div class="faq__item"><h3>Which Python projects work?</h3><p>Any project with a pytest suite and one failing test that shows the bug. With no failing test, Nivaran has nothing to repair against.</p></div>
+          <div class="faq__item"><h3>What does Nivaran cost?</h3><p>Nothing. Nivaran is open source under the MIT licence.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Repair your first Python bug</h2>
+        <p>Clone the repository, pull the two Ollama models and run quixbugs/gcd. Python 3.10+ and Docker are all it needs.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="https://github.com/sukhi-r-rao/Nivaran-#1-setup-from-zero-windows-11">Install Nivaran<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><img src="favicon.svg" alt="" width="28" height="28">Nivaran</a>
+          <p class="footer__lede">Every bug has a remedy.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#product">Run history</a></li><li><a href="#how">How it works</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Under the hood</h3><ul><li><a href="#parts">Inside a repair</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Results</h3><ul><li><a href="#results">Seven setups</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#faq">Questions</a></li><li><a href="https://github.com/sukhi-r-rao/Nivaran-">GitHub</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Nivaran, MIT licence</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/src/landing/kit.ts"></script>
+<script type="module" src="/src/landing/repair3d.ts"></script>
+</body>
 </html>

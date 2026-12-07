@@ -191,12 +191,12 @@ function StatusLine({ ok, label, off = "offline" }: { ok?: boolean; label: strin
 
 function Login({ onDone }: { onDone: () => void }) {
   return (
-    <div className="gate on-dark">
+    <div className="gate">
       <div className="gate-card gate-auth">
         <Logo size={44} />
-        <h1 className="font-display">Log in to Nivaran</h1>
+        <h1 className="font-display">Your Nivaran account</h1>
         <p>Use your account to run repairs and see their history.</p>
-        <AuthForm onDone={onDone} />
+        <AuthForm onDone={onDone} initial={new URLSearchParams(location.search).get("mode") === "login" ? "login" : "signup"} />
         <a className="gate-back" {...linkProps("/")}>
           ← Back to the site
         </a>

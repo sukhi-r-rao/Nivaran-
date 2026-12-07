@@ -27,8 +27,8 @@
   --color-obsidian-2: #2e2d29;
   --color-obsidian-3: #3a3934;
 
-  --font-display: "Playfair Display", "Iowan Old Style", Georgia, serif;
-  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Host Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Host Grotesk", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
@@ -60,7 +60,6 @@ body {
   font-family: var(--font-sans);
   font-size: 17px;
   line-height: 1.6;
-  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -72,7 +71,7 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-champagne-ink);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 2px;
 }
 .on-dark :focus-visible,
 .on-dark:focus-visible {
@@ -81,7 +80,8 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
+  font-weight: 500 !important;
+  letter-spacing: -0.025em;
 }
 
 code,
@@ -107,7 +107,7 @@ pre,
   gap: 10px;
   min-height: 48px;
   padding: 0 26px;
-  border-radius: 999px;
+  border-radius: 4px;
   border: 1px solid transparent;
   font: 500 15px/1 var(--font-sans);
   letter-spacing: 0.01em;
@@ -183,7 +183,7 @@ pre,
   gap: 7px;
   height: 26px;
   padding: 0 11px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
@@ -199,13 +199,13 @@ pre,
 .card {
   background: #efe9de;
   border: 1px solid var(--color-stone);
-  border-radius: 20px;
+  border-radius: 6px;
 }
 
 .code-block {
   margin: 0;
   padding: 16px 18px;
-  border-radius: 14px;
+  border-radius: 4px;
   background: var(--color-obsidian);
   color: #e9e3d9;
   font-size: 13px;
@@ -246,7 +246,7 @@ pre,
   background: var(--color-champagne);
   color: var(--color-obsidian);
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-weight: 600;
 }
 .skip-link:focus {
@@ -320,14 +320,14 @@ pre,
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--color-stone);
   margin-bottom: 6px;
 }
 .auth-tabs button {
   padding: 10px 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: 4px;
   background: none;
   font: 500 14px var(--font-sans);
   color: var(--color-neutral-ink);
@@ -349,7 +349,7 @@ pre,
 .auth-field input {
   width: 100%;
   padding: 13px 15px;
-  border-radius: 12px;
+  border-radius: 4px;
   border: 1px solid var(--color-taupe);
   background: #fbf9f4;
   font: 15px var(--font-sans);
@@ -368,7 +368,7 @@ pre,
 .auth-error {
   margin: 0;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: 4px;
   background: rgb(201 107 107 / 0.12);
   color: var(--color-error-ink);
   font-size: 14px;

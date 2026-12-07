@@ -3,13 +3,16 @@ import { createRoot } from "react-dom/client";
 import { usePath } from "./router";
 import "./styles.css";
 
-const Landing = lazy(() => import("./landing/Landing"));
+// app.html is the web app (/app and below). The landing page is index.html, a plain page.
 const AppShell = lazy(() => import("./app/AppShell"));
 
 function Root() {
   const path = usePath();
-  const inApp = path === "/app" || path.startsWith("/app/");
-  return <Suspense fallback={<div className="boot" />}>{inApp ? <AppShell path={path} /> : <Landing />}</Suspense>;
+  return (
+    <Suspense fallback={<div className="boot" />}>
+      <AppShell path={path} />
+    </Suspense>
+  );
 }
 
 createRoot(document.getElementById("root")!).render(

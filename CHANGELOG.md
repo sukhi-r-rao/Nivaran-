@@ -4,8 +4,15 @@ All notable changes. Dates are YYYY-MM-DD.
 
 ## Unreleased
 
+### Changed
+- Landing page fixes: the sandbox terminal shows `python_programs/gcd.py` patched and the test files unchanged; the hero and the run history share one app shell (New repair, History, Results, Compare, System) with dataset badges; failed steps show a cross instead of strikethrough; the reviewer card is a read-only verdict; the FAQ says Python 3.10+; "Log in" became a GitHub link and the account wording became install steps, since Nivaran runs locally; nav reads "How it works" and "Under the hood".
+- Front end rebuilt. The landing page is now a static page (`web/index.html`) built with the design-taste kit: a hero with the run history and a live repair card, the app's history and a patch diff, the four steps beside a 3D repair scene (three.js: the faulty line turns red, is found, turned over into the fix, and six tests light green; pause button, still drawing without WebGL or with reduced motion), the parts of a repair, the seven setups and questions. Type is Host Grotesk and JetBrains Mono, with sharp corners.
+- The app moved to `web/app.html` (served at `/app`) and now uses the landing page's type, sharp corners and a light log-in screen. "Log in" and "Start a repair" on the landing page lead straight to it.
+- Removed the React landing page, the 3D lotus and constellation, GSAP, Lenis and React Three Fiber.
+
 ### Added
 - BugsInPy setup: an image per requirements file, a timeout on every package install, and 24 verified bugs (thefuck and sanic) in `data/bugsinpy_verified.txt`.
+- Accounts for the web app: sign up or log in from the landing page and go straight to the app; log out from the sidebar. Passwords are hashed with scrypt; accounts live in `.nivaran_data/` (never committed).
 - New web front end (`web/`): a landing page with a 3D code constellation that plays the repair (a failing function turns red, a scan ranks the suspects, tests run, the fix turns it champagne), a scroll-pinned walk through the six steps, and the live app at `/app` to run repairs and watch every step stream in, with history, results and system status. Built in the owner's palette (Warm Ivory, Obsidian, Champagne) with Playfair Display and Inter.
 - `python -m nivaran.server`: an HTTP API for the web front end (bugs, status, repairs with live progress, cancel, uploads, results) that also serves the built site; localhost only unless `NIVARAN_APP_PASSWORD` is set.
 - MIT license.
