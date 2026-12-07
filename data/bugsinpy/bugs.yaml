@@ -1,1 +1,325 @@
-[]
+- bug_id: bugsinpy/thefuck-1
+  project: thefuck
+  bug_number: 1
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-4383611d3c
+  project_dir: data/bugsinpy/projects/thefuck-1
+  buggy_file: thefuck/rules/pip_unknown_command.py
+  fixed_file: data/bugsinpy/fixed/thefuck-1/pip_unknown_command.py
+  buggy_function: get_new_command
+  test_cmd:
+  - tests/rules/test_pip_unknown_command.py::test_get_new_command
+  description: 'The behaviour checked by `test_get_new_command` is wrong: it fails
+    with IndexError: list index out of range'
+- bug_id: bugsinpy/thefuck-2
+  project: thefuck
+  bug_number: 2
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-cd5f6c0663
+  project_dir: data/bugsinpy/projects/thefuck-2
+  buggy_file: thefuck/utils.py
+  fixed_file: data/bugsinpy/fixed/thefuck-2/utils.py
+  buggy_function: get_all_executables
+  test_cmd:
+  - tests/test_utils.py::test_get_all_executables_pathsep
+  description: 'The behaviour checked by `test_get_all_executables_pathsep` is wrong:
+    it fails with AssertionError: ''Path'' does not contain all of (call(''C:\\\\foo''),
+    call(''C:\\\\bar''), call(''C:\\\\baz''), call(''C:\\\\foo\\\\bar'')) in its call
+    list, found [call(''C''), call().iterdir(), call().iterdir('
+- bug_id: bugsinpy/thefuck-3
+  project: thefuck
+  bug_number: 3
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-4d40dbeeb5
+  project_dir: data/bugsinpy/projects/thefuck-3
+  buggy_file: thefuck/shells/fish.py
+  fixed_file: data/bugsinpy/fixed/thefuck-3/fish.py
+  buggy_function: Fish.info
+  test_cmd:
+  - tests/shells/test_fish.py::TestFish::test_info
+  description: 'The behaviour checked by `test_info` is wrong: it fails with AssertionError:
+    assert ''Fish Shell f...version 3.5.9'' == ''Fish Shell 3.5.9'''
+- bug_id: bugsinpy/thefuck-4
+  project: thefuck
+  bug_number: 4
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-e9f3269787
+  project_dir: data/bugsinpy/projects/thefuck-4
+  buggy_file: thefuck/shells/fish.py
+  fixed_file: data/bugsinpy/fixed/thefuck-4/fish.py
+  buggy_function: _get_aliases
+  test_cmd:
+  - tests/shells/test_fish.py::TestFish::test_get_aliases
+  description: 'The behaviour checked by `test_get_aliases` is wrong: it fails with
+    ValueError: not enough values to unpack (expected 2, got 1)'
+- bug_id: bugsinpy/thefuck-5
+  project: thefuck
+  bug_number: 5
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-9c6f82b60a
+  project_dir: data/bugsinpy/projects/thefuck-5
+  buggy_file: thefuck/rules/git_push.py
+  fixed_file: data/bugsinpy/fixed/thefuck-5/git_push.py
+  buggy_function: match
+  test_cmd:
+  - tests/rules/test_git_push.py::test_match_bitbucket
+  description: 'The behaviour checked by `test_match_bitbucket` is wrong: it fails
+    with AssertionError: assert not True'
+- bug_id: bugsinpy/thefuck-7
+  project: thefuck
+  bug_number: 7
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-6cc9811412
+  project_dir: data/bugsinpy/projects/thefuck-7
+  buggy_file: thefuck/rules/php_s.py
+  fixed_file: data/bugsinpy/fixed/thefuck-7/php_s.py
+  buggy_function: match
+  test_cmd:
+  - tests/rules/test_php_s.py::test_match
+  description: 'The behaviour checked by `test_match` is wrong: it fails with tests/rules/test_php_s.py:11:
+    AssertionError'
+- bug_id: bugsinpy/thefuck-9
+  project: thefuck
+  bug_number: 9
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-3a04318487
+  project_dir: data/bugsinpy/projects/thefuck-9
+  buggy_file: thefuck/rules/git_push.py
+  fixed_file: data/bugsinpy/fixed/thefuck-9/git_push.py
+  buggy_function: get_new_command
+  test_cmd:
+  - tests/rules/test_git_push.py::test_get_new_command
+  description: 'The behaviour checked by `test_get_new_command` is wrong: it fails
+    with IndexError: pop index out of range'
+- bug_id: bugsinpy/thefuck-10
+  project: thefuck
+  bug_number: 10
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-6c66ef9678
+  project_dir: data/bugsinpy/projects/thefuck-10
+  buggy_file: thefuck/rules/man.py
+  fixed_file: data/bugsinpy/fixed/thefuck-10/man.py
+  buggy_function: get_new_command
+  test_cmd:
+  - tests/rules/test_man.py::test_get_new_command
+  description: 'The behaviour checked by `test_get_new_command` is wrong: it fails
+    with AssertionError: assert [''read --help... ''man 2 read''] == [''man 3 read'',...''read
+    --help'']'
+- bug_id: bugsinpy/thefuck-11
+  project: thefuck
+  bug_number: 11
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-6c66ef9678
+  project_dir: data/bugsinpy/projects/thefuck-11
+  buggy_file: thefuck/rules/git_push.py
+  fixed_file: data/bugsinpy/fixed/thefuck-11/git_push.py
+  buggy_function: get_new_command
+  test_cmd:
+  - tests/rules/test_git_push.py::test_get_new_command
+  description: 'The behaviour checked by `test_get_new_command` is wrong: it fails
+    with AssertionError: assert ''git push --s...ter -u origin'' == ''git push --se...origin
+    master'''
+- bug_id: bugsinpy/thefuck-12
+  project: thefuck
+  bug_number: 12
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-bb91310787
+  project_dir: data/bugsinpy/projects/thefuck-12
+  buggy_file: thefuck/rules/no_command.py
+  fixed_file: data/bugsinpy/fixed/thefuck-12/no_command.py
+  buggy_function: match
+  test_cmd:
+  - tests/rules/test_no_command.py::test_not_match
+  - tests/rules/test_no_command.py::test_match
+  description: 'The behaviour checked by `test_not_match` is wrong: it fails with
+    AttributeError: <module ''thefuck.rules.no_command'' from ''/work/thefuck/rules/no_command.py''>
+    does not have the attribute ''which'''
+- bug_id: bugsinpy/thefuck-14
+  project: thefuck
+  bug_number: 14
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-fb655a7df6
+  project_dir: data/bugsinpy/projects/thefuck-14
+  buggy_file: thefuck/shells/fish.py
+  fixed_file: data/bugsinpy/fixed/thefuck-14/fish.py
+  buggy_function: Fish._get_overridden_aliases
+  test_cmd:
+  - tests/shells/test_fish.py::TestFish::test_get_overridden_aliases
+  description: 'The behaviour checked by `test_get_overridden_aliases` is wrong: it
+    fails with AssertionError: assert [''cut'', ''git'', ''sed''] == {''cd'', ''cut'',
+    ''git..., ''ls'', ''man'', ...}'
+- bug_id: bugsinpy/thefuck-21
+  project: thefuck
+  bug_number: 21
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-18cdbac5b5
+  project_dir: data/bugsinpy/projects/thefuck-21
+  buggy_file: thefuck/rules/git_fix_stash.py
+  fixed_file: data/bugsinpy/fixed/thefuck-21/git_fix_stash.py
+  buggy_function: match
+  test_cmd:
+  - tests/rules/test_git_fix_stash.py::test_not_match
+  description: 'The behaviour checked by `test_not_match` is wrong: it fails with
+    IndexError: list index out of range'
+- bug_id: bugsinpy/thefuck-22
+  project: thefuck
+  bug_number: 22
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-6ea7cea83e
+  project_dir: data/bugsinpy/projects/thefuck-22
+  buggy_file: thefuck/types.py
+  fixed_file: data/bugsinpy/fixed/thefuck-22/types.py
+  buggy_function: SortedCorrectedCommandsSequence._realise
+  test_cmd:
+  - tests/test_types.py::TestSortedCorrectedCommandsSequence::test_with_blank
+  description: 'The behaviour checked by `test_with_blank` is wrong: it fails with
+    IndexError: list index out of range'
+- bug_id: bugsinpy/thefuck-23
+  project: thefuck
+  bug_number: 23
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-30adc000b4
+  project_dir: data/bugsinpy/projects/thefuck-23
+  buggy_file: thefuck/utils.py
+  fixed_file: data/bugsinpy/fixed/thefuck-23/utils.py
+  buggy_function: cache
+  test_cmd:
+  - tests/test_utils.py::TestCache::test_when_etag_changed
+  - tests/test_utils.py::TestCache::test_with_filled_cache
+  - tests/test_utils.py::TestCache::test_with_blank_cache
+  description: 'The behaviour checked by `test_when_etag_changed` is wrong: it fails
+    with AttributeError: __enter__'
+- bug_id: bugsinpy/thefuck-25
+  project: thefuck
+  bug_number: 25
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-7930011096
+  project_dir: data/bugsinpy/projects/thefuck-25
+  buggy_file: thefuck/rules/mkdir_p.py
+  fixed_file: data/bugsinpy/fixed/thefuck-25/mkdir_p.py
+  buggy_function: get_new_command
+  test_cmd:
+  - tests/rules/test_mkdir_p.py::test_get_new_command
+  description: 'The behaviour checked by `test_get_new_command` is wrong: it fails
+    with AssertionError: assert ''hdfs dfs -mkdir foo/bar/baz'' == ''hdfs dfs -mkdir
+    -p foo/bar/baz'''
+- bug_id: bugsinpy/thefuck-26
+  project: thefuck
+  bug_number: 26
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-db281b0fb9
+  project_dir: data/bugsinpy/projects/thefuck-26
+  buggy_file: thefuck/rules/vagrant_up.py
+  fixed_file: data/bugsinpy/fixed/thefuck-26/vagrant_up.py
+  buggy_function: get_new_command
+  test_cmd:
+  - tests/rules/test_vagrant_up.py::test_get_new_command
+  description: 'The behaviour checked by `test_get_new_command` is wrong: it fails
+    with AssertionError: assert ''vagrant up  && vagrant ssh'' == ''vagrant up &&
+    vagrant ssh'''
+- bug_id: bugsinpy/thefuck-27
+  project: thefuck
+  bug_number: 27
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-b0d0ef70f9
+  project_dir: data/bugsinpy/projects/thefuck-27
+  buggy_file: thefuck/rules/open.py
+  fixed_file: data/bugsinpy/fixed/thefuck-27/open.py
+  buggy_function: get_new_command
+  test_cmd:
+  - tests/rules/test_open.py::test_get_new_command
+  description: 'The behaviour checked by `test_get_new_command` is wrong: it fails
+    with AssertionError: assert ''open http://pen foo.io'' == ''xdg-open http://foo.io'''
+- bug_id: bugsinpy/thefuck-28
+  project: thefuck
+  bug_number: 28
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-531a1458f4
+  project_dir: data/bugsinpy/projects/thefuck-28
+  buggy_file: thefuck/rules/fix_file.py
+  fixed_file: data/bugsinpy/fixed/thefuck-28/fix_file.py
+  buggy_function: get_new_command
+  test_cmd:
+  - tests/rules/test_fix_file.py::test_get_new_command_with_settings
+  description: 'The behaviour checked by `test_get_new_command_with_settings` is wrong:
+    it fails with AssertionError: assert ''dummy_editor...+3 && gcc a.c'' == ''dummy_editor
+    ...:1 && gcc a.c'''
+- bug_id: bugsinpy/thefuck-29
+  project: thefuck
+  bug_number: 29
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-5b7ca488cd
+  project_dir: data/bugsinpy/projects/thefuck-29
+  buggy_file: thefuck/types.py
+  fixed_file: data/bugsinpy/fixed/thefuck-29/types.py
+  buggy_function: Settings.update
+  test_cmd:
+  - tests/test_types.py::test_update_settings
+  - tests/test_utils.py::test_wrap_settings
+  description: 'The behaviour checked by `test_update_settings` is wrong: it fails
+    with AssertionError: assert ''new-val'' == ''val'''
+- bug_id: bugsinpy/thefuck-30
+  project: thefuck
+  bug_number: 30
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-df84abff89
+  project_dir: data/bugsinpy/projects/thefuck-30
+  buggy_file: thefuck/rules/fix_file.py
+  fixed_file: data/bugsinpy/fixed/thefuck-30/fix_file.py
+  buggy_function: match
+  test_cmd:
+  - tests/rules/test_fix_file.py::test_not_file
+  description: 'The behaviour checked by `test_not_file` is wrong: it fails with tests/rules/test_fix_file.py:181:
+    AssertionError'
+- bug_id: bugsinpy/thefuck-31
+  project: thefuck
+  bug_number: 31
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-04dd538560
+  project_dir: data/bugsinpy/projects/thefuck-31
+  buggy_file: thefuck/rules/git_diff_staged.py
+  fixed_file: data/bugsinpy/fixed/thefuck-31/git_diff_staged.py
+  buggy_function: get_new_command
+  test_cmd:
+  - tests/rules/test_git_diff_staged.py::test_get_new_command
+  description: 'The behaviour checked by `test_get_new_command` is wrong: it fails
+    with AssertionError: assert ''git diff foo --staged'' == ''git diff --staged foo'''
+- bug_id: bugsinpy/thefuck-32
+  project: thefuck
+  bug_number: 32
+  python_version: 3.7.0
+  docker_image: nivaran-bugsinpy-thefuck:3.7-888112817f
+  project_dir: data/bugsinpy/projects/thefuck-32
+  buggy_file: thefuck/rules/ls_lah.py
+  fixed_file: data/bugsinpy/fixed/thefuck-32/ls_lah.py
+  buggy_function: match
+  test_cmd:
+  - tests/rules/test_ls_lah.py::test_match
+  description: 'The behaviour checked by `test_match` is wrong: it fails with AssertionError:
+    assert not True'
+- bug_id: bugsinpy/sanic-1
+  project: sanic
+  bug_number: 1
+  python_version: 3.8.3
+  docker_image: nivaran-bugsinpy-sanic:3.8-5577b2f721
+  project_dir: data/bugsinpy/projects/sanic-1
+  buggy_file: sanic/app.py
+  fixed_file: data/bugsinpy/fixed/sanic-1/app.py
+  buggy_function: Sanic.register_named_middleware
+  test_cmd:
+  - tests/test_blueprints.py::test_bp_middleware_order
+  description: 'The behaviour checked by `test_bp_middleware_order` is wrong: it fails
+    with tests/test_blueprints.py:304: AssertionError'
+- bug_id: bugsinpy/sanic-3
+  project: sanic
+  bug_number: 3
+  python_version: 3.8.3
+  docker_image: nivaran-bugsinpy-sanic:3.8-bd018a5aff
+  project_dir: data/bugsinpy/projects/sanic-3
+  buggy_file: sanic/app.py
+  fixed_file: data/bugsinpy/fixed/sanic-3/app.py
+  buggy_function: Sanic.url_for
+  test_cmd:
+  - tests/test_url_for.py::test_routes_with_host
+  description: 'The behaviour checked by `test_routes_with_host` is wrong: it fails
+    with AssertionError: assert ''example.com'' == ''/'''

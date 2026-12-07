@@ -1,5 +1,7 @@
 # Nivaran
 
+[![CI](https://github.com/sukhi-r-rao/Nivaran-/actions/workflows/ci.yml/badge.svg)](https://github.com/sukhi-r-rao/Nivaran-/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.14-blue) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 *Nivaran* (Hindi/Sanskrit: "remedy") — an agentic RAG framework for test-verified bug repair in
 Python. Given a project, a bug description and a failing test, Nivaran finds the buggy function,
 asks an LLM for a fix, and keeps only fixes that make the tests pass.

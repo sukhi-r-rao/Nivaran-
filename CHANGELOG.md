@@ -5,6 +5,7 @@ All notable changes. Dates are YYYY-MM-DD.
 ## Unreleased
 
 ### Added
+- BugsInPy setup: an image per requirements file, a timeout on every package install, and 24 verified bugs (thefuck and sanic) in `data/bugsinpy_verified.txt`.
 - New web front end (`web/`): a landing page with a 3D code constellation that plays the repair (a failing function turns red, a scan ranks the suspects, tests run, the fix turns it champagne), a scroll-pinned walk through the six steps, and the live app at `/app` to run repairs and watch every step stream in, with history, results and system status. Built in the owner's palette (Warm Ivory, Obsidian, Champagne) with Playfair Display and Inter.
 - `python -m nivaran.server`: an HTTP API for the web front end (bugs, status, repairs with live progress, cancel, uploads, results) that also serves the built site; localhost only unless `NIVARAN_APP_PASSWORD` is set.
 - MIT license.
