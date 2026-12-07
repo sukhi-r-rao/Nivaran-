@@ -281,6 +281,18 @@ def test_static_site(make_client):
     assert client.get("/../pyproject.toml").text == "<html>site</html>"
 
 
+def test_site_is_gzipped_but_the_stream_is_not(make_client):
+    client, _ = make_client()
+    big = "body { color: #111 }\n" * 200
+    (client.app.state.dist / "big.css").write_bytes(big.encode())
+    r = client.get("/big.css", headers={"Accept-Encoding": "gzip"})
+    assert r.headers["content-encoding"] == "gzip" and r.text == big
+    job_id = client.post("/api/repairs", json={"bug_id": "quixbugs/gcd", "mode": "Pipeline",
+                                               "retriever": "hybrid", "rounds": 1}).json()["id"]
+    s = client.get(f"/api/repairs/{job_id}/stream", headers={"Accept-Encoding": "gzip"})
+    assert "content-encoding" not in s.headers and s.text.strip()
+
+
 def test_site_not_built(tmp_path):
     app = server.create_app(FakeServices(JobQueue(tmp_path / "q")), tmp_path / "none",
                             accounts=Accounts(":memory:"))

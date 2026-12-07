@@ -37,6 +37,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from starlette.routing import Route
@@ -477,7 +478,11 @@ def create_app(services: Services | None = None, dist: Path | None = None,
         Route("/api/{rest:path}", not_found),
         Route("/{path:path}", site),
     ]
-    app = Starlette(routes=routes, middleware=[Middleware(SessionGate)],
+    # gzip for the site's HTML, CSS and JS and the JSON API. The live repair stream (NDJSON) stays
+    # uncompressed so each event reaches the browser as it happens, not when a buffer fills.
+    no_gzip = (*DEFAULT_EXCLUDED_CONTENT_TYPES, "application/x-ndjson")
+    gzip = Middleware(GZipMiddleware, minimum_size=1024, exclude_content_types=no_gzip)
+    app = Starlette(routes=routes, middleware=[gzip, Middleware(SessionGate)],
                     exception_handlers={HTTPException: http_error})
     app.state.services = services or Services()
     app.state.dist = Path(dist or WEB_DIST)

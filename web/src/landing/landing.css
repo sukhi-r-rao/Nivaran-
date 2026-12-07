@@ -194,7 +194,7 @@
 .qs .rc__tabs { margin-bottom: var(--s-5); }
 .qs, .qs__panel, .qs__steps, .qs__steps > li, .qs__code { min-width: 0; }
 .qs__steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
-#quickstart .span-7, #cite .span-7 { min-width: 0; }
+#quickstart .span-6, #cite .span-6 { min-width: 0; }
 .qs__steps h3 { display: flex; gap: var(--s-3); align-items: baseline; margin: 0 0 var(--s-2); font-size: var(--t-card); }
 .qs__steps h3 span { font: 500 var(--t-label)/1 var(--font-mono); color: var(--p-muted); }
 .qs__code { position: relative; }
@@ -265,7 +265,7 @@
   --p-accent: #c4a77c; --p-accent-ink: #14120f; --p-action: #c4a77c; --p-action-ink: #14120f;
   --p-inv-bg: #100f0d; --p-inv-surface: #1f1d19; --p-inv-ink: #eee7dc; --p-inv-muted: #ada597;
   --p-inv-accent: #c4a77c; --p-inv-accent-ink: #14120f; --p-inv-action: #c4a77c; --p-inv-action-ink: #14120f;
-  --ground-bg: #2b2620; --ground-surface: #332d26; --ground-ink: #eee7dc; --ground-muted: #b9ae9c; --ground-accent: #c9955f;
+  --ground-bg: #826d56; --ground-surface: #917b63; --ground-ink: #f4efe6; --ground-muted: #e2d8c8; --ground-accent: #d9a46c; /* lit, so the UI on it stands off by 3:1 */
   --rc-p: #c68b3e; --rc-c: #a0521c; /* validated on the dark surface */
   --ok-bg: #22301f; --ok-ink: #a3cfa7; --no-bg: #3a2220; --no-ink: #f0a8a0;
   --c-fail: #d0665f; --c-fail-bg: #3a2220; --c-fail-ink: #f0a8a0; --c-pass: #6f9d75; --c-pass-bg: #22301f; --c-pass-ink: #a3cfa7;
@@ -299,4 +299,14 @@
 @media (min-width: 1024px) {
   .nav--centre .nav__bar { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-5); }
   .nav--centre .nav__links { justify-content: center; }
+}
+/* the kit's placeholder guard reads pytest ids such as test_gcd[input_data1-13] as "[placeholders]";
+   in code and log output they are real, so they carry no warning outline */
+:is(pre, code)[data-placeholder], :is(pre, code) [data-placeholder] { outline: none; }
+/* the four steps grow with their picture at every width, so the card never runs into the next section */
+/* below 1280 too, a section grows with what it holds (the kit's fixed heights let a tall frame or card
+   run into the next section on narrow screens) */
+@media (max-width: 1279px) {
+  main > :is(section, .section):not(.hero, .section--hero) { height: auto; }
+  main > :is(section, .section) > .wrap > .fill, .group > .fill { flex: 1 1 auto; }
 }
