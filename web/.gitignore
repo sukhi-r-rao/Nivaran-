@@ -3,3 +3,5 @@ dist/
 *.local
 *.tsbuildinfo
 .taste-skill/
+test-results/
+playwright-report/

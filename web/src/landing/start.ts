@@ -61,7 +61,7 @@ function panel(d: SiteData, os: "win" | "nix", open: boolean): string {
   const items = steps(d, os).map(
     (b, i) =>
       `<li><h3><span>${String(i + 1).padStart(2, "0")}</span>${esc(b.title)}</h3>${codeBlock(b.code, b.title)}` +
-      (b.out ? `<p class="qs__h">Expected output</p><pre class="qs__out"><code>${esc(b.out)}</code></pre>` : "") +
+      (b.out ? `<p class="qs__h">Expected output</p><pre class="qs__out" tabindex="0" aria-label="Expected output: ${esc(b.title)}"><code>${esc(b.out)}</code></pre>` : "") +
       `</li>`,
   );
   return `<div class="qs__panel" role="tabpanel" id="qs-${os}" aria-labelledby="qs-tab-${os}"${open ? "" : " hidden"}><ol class="qs__steps">${items.join("")}</ol></div>`;

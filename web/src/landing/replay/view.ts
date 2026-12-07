@@ -50,7 +50,7 @@ const ICON: Record<Tone, string> = {
   info: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2"/></svg>',
 };
 
-const pre = (text: string, cls = "") => (text ? `<pre class="rp__pre${cls ? " " + cls : ""}"><code>${esc(text)}</code></pre>` : "");
+const pre = (text: string, cls = "") => (text ? `<pre class="rp__pre${cls ? " " + cls : ""}" tabindex="0" aria-label="Output"><code>${esc(text)}</code></pre>` : "");
 
 export function diffBlock(diff: string): string {
   if (!diff) return "";
