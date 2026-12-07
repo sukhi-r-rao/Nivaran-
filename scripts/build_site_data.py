@@ -31,6 +31,10 @@ if str(ROOT) not in sys.path:
 from experiments import metrics  # noqa: E402  (after the path set-up above)
 
 REPO = "sukhi-r-rao/Nivaran-"
+# TODO: the paper is not published yet. Set its URL (and title) here; until then the page
+# links "Read the paper" to the README's notes for the paper and marks the link as pending.
+PAPER_URL: str | None = None
+PAPER_TITLE: str | None = None
 DATASETS = {"quixbugs": "QuixBugs", "planted": "Planted", "bugsinpy": "BugsInPy"}
 # The seven setups of the page, in order, and the local config suffix each one is read from.
 SETUPS = [("B0", "b0"), ("B1", "b1"), ("B2", "b2"), ("B3", "b3"), ("B4", "b4-3"),
@@ -373,6 +377,8 @@ def project_facts(root: Path) -> dict:
     from nivaran import config  # read-only: the pinned models and limits
     from nivaran.agent.schemas import TOOLS
     return {"version": py.get("version"), "python_min": m.group(1) if m else None,
+            "name": py.get("name"), "description": py.get("description"),
+            "authors": [a.get("name") for a in py.get("authors", []) if a.get("name")],
             "license": (py.get("license") or {}).get("text") if isinstance(
                 py.get("license"), dict) else py.get("license"),
             "local_model": config.LOCAL_MODEL, "embed_model": config.EMBED_MODEL,
@@ -409,6 +415,7 @@ def build(root: Path = ROOT, results: Path | None = None, offline: bool = False)
         "repo": {"url": f"https://github.com/{REPO}",
                  "stars": None if offline else github_stars()},
         "project": project_facts(root),
+        "paper": {"url": PAPER_URL, "title": PAPER_TITLE},
         "datasets": {ds: {"label": DATASETS[ds], "count": counts[ds]} for ds in DATASETS},
         "setups": [sid for sid, _ in SETUPS],
         "results": table,

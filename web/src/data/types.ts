@@ -92,7 +92,11 @@ export interface Run {
 export interface SiteData {
   generated: string;
   repo: { url: string; stars: number | null };
+  paper: { url: string | null; title: string | null };
   project: {
+    name: string | null;
+    description: string | null;
+    authors: string[];
     version: string | null;
     python_min: string | null;
     license: string | null;

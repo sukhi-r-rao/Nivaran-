@@ -3,6 +3,7 @@
 // keyboard handling and the bar tooltips in the browser.
 import type { DatasetId, McNemarRow, SetupResult, SiteData } from "../data/types";
 import { esc, PENDING } from "./html";
+import { mountTabs } from "./tabs";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const ORDER: DatasetId[] = ["quixbugs", "planted", "bugsinpy"];
@@ -122,29 +123,9 @@ export function renderResults(d: SiteData): string {
   );
 }
 
-/** Tabs (arrow keys, Home, End) and bar tooltips on hover or focus. */
+/** Tabs and bar tooltips on hover or focus. */
 export function mountResults(root: HTMLElement) {
-  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-  const select = (t: HTMLButtonElement, focus = true) => {
-    for (const x of tabs) {
-      const on = x === t;
-      x.setAttribute("aria-selected", String(on));
-      x.tabIndex = on ? 0 : -1;
-      root.querySelector<HTMLElement>(`#${x.getAttribute("aria-controls")}`)!.hidden = !on;
-    }
-    if (focus) t.focus();
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener("click", () => select(t, false));
-    t.addEventListener("keydown", (e) => {
-      const k = e.key;
-      const j = k === "ArrowRight" ? (i + 1) % tabs.length : k === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : -1;
-      if (j >= 0) {
-        e.preventDefault();
-        select(tabs[j]);
-      }
-    });
-  });
+  mountTabs(root.querySelector<HTMLElement>('[role="tablist"]')!);
   const tip = root.querySelector<HTMLElement>(".rc__tip")!;
   const show = (col: HTMLElement) => {
     tip.textContent = col.dataset.tip ?? "";

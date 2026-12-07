@@ -4,10 +4,12 @@ import site from "../data/site.json";
 import type { SiteData } from "../data/types";
 import { mountResults } from "./results";
 import { mountReplay } from "./replay/mount";
+import { mountStart } from "./start";
 
 const data = site as unknown as SiteData;
 
 for (const el of document.querySelectorAll<HTMLElement>("[data-results]")) mountResults(el);
+mountStart();
 
 const rp = document.querySelector<HTMLElement>("[data-replay]");
 if (rp) {
