@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test",
-    "icons": "node scripts/icons.mjs"
+    "icons": "node scripts/icons.mjs",
+    "shots": "node scripts/shots.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

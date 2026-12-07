@@ -22,6 +22,17 @@ test("loads with no console errors and no sideways overflow", async ({ page }) =
   expect(errors).toEqual([]);
 });
 
+test("the built page uses its own palette and type, not the kit's defaults", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const look = await page.evaluate(() => ({
+    bg: getComputedStyle(document.body).backgroundColor,
+    font: getComputedStyle(document.querySelector("h1")!).fontFamily,
+  }));
+  expect(look.bg).toBe("rgb(245, 241, 233)");
+  expect(look.font).toContain("Host Grotesk");
+});
+
 test("a replay steps through to its end", async ({ page }) => {
   await page.goto("/");
   const rp = page.locator("[data-replay]");

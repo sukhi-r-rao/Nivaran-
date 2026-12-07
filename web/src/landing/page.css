@@ -1,0 +1,69 @@
+/* The landing page's section rules (the hero art, the app frame, the four steps, the parts, the
+   setups); they used to sit inline in index.html. */
+/* the hero's lit frame, which holds the replay */
+.hero__art { background:
+    radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%),
+    radial-gradient(60% 50% at 90% 100%, color-mix(in oklab, var(--ground-bg) 80%, var(--ground-accent)), transparent 70%),
+    var(--ground-bg); }
+.hero__proof { font-size: var(--t-small); color: var(--p-ink); }
+/* the app frame (sections-library.md, app-frame) */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .ui-win__side { display: none; }
+  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+/* the feature panels */
+#parts .panel { --p-h: 300px; }
+@media (max-width: 639px) { #parts .panel { --p-h: 180px; } #parts .panel:has(.dg) { --p-h: 220px; } }
+/* the four steps beside their picture */
+.steps-3d { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; gap: 0; counter-reset: st; }
+.steps-3d li { padding: var(--s-5) 0; border-top: 1px solid color-mix(in oklab, var(--p-ink) 14%, transparent); }
+.steps-3d li:last-child { border-bottom: 1px solid color-mix(in oklab, var(--p-ink) 14%, transparent); }
+.steps-3d h3 { font-size: var(--t-card); margin: 0 0 var(--s-1); display: flex; gap: var(--s-3); align-items: baseline; }
+.steps-3d h3 span { font: 500 var(--t-label)/1 var(--font-mono); color: var(--p-muted); }
+.steps-3d p { margin: 0; }
+.steps-3d li.is-current h3 span { color: var(--p-ink); }
+.steps-3d li.is-current { border-top-color: var(--p-ink); }
+/* the tools it works with, under the questions' heading */
+.works-with { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+.works-with li { display: flex; align-items: center; gap: var(--s-3); font-size: var(--t-body); }
+.works-with img { width: 32px; height: 32px; flex: none; }
+/* a focus ring that reads on the ivory ground (the champagne one is 2.35:1) */
+:focus-visible { outline: 2px solid var(--p-ink) !important; outline-offset: 2px; }
+/* the hero window on a phone: two rows, no tabs, so nothing is cut */
+.nav__gh { display: inline-flex; align-items: center; gap: 8px; }
+.nav__stars { font: 500 12px/1 var(--font-mono); color: var(--p-muted); }
+/* checklist: done steps tick, a failed patch gets a cross; nothing is struck through */
+#parts .ui-check__label::after { display: none; }
+#parts .ui-check[data-fail].is-done .ui-check__box { background: #c96b6b; }
+#parts .ui-check[data-fail] .ui-check__box path { stroke-dasharray: 18; stroke-dashoffset: 18; }
+#parts .ui-check[data-fail].is-done .ui-check__box path { stroke-dashoffset: 0; }
+/* the reviewer's verdict, read-only */
+.verdict { width: 400px; max-width: 100%; }
+.verdict .ui-head { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--u-line); }
+.verdict .ui-meta { margin-left: auto; }
+.verdict__body { margin: 0; padding: 8px 16px 14px; font-size: 13px; line-height: 20px; }
+.verdict__body > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--u-line); }
+.verdict__body > div:first-child { border-top: 0; }
+.verdict__body dt { color: var(--u-muted); }
+.verdict__body dd { margin: 0; color: var(--u-ink); }
+.verdict__chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; font-weight: 500; }
+.verdict__chip.is-ok { background: #e3ebe2; color: #3f6646; }
+.verdict__chip.is-no { background: #f3e1df; color: #93413d; }
+/* the setups table */
+.setups { margin-top: var(--s-7); }
+.setups .rows__name { font-family: var(--font-mono); }
