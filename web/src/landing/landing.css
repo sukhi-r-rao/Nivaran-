@@ -70,6 +70,8 @@
    screens, never a fixed height that would lay their last rows over the next section. */
 @media (min-width: 1280px) {
   main > :is(section, .section):not(.hero, .section--hero) { height: auto; min-height: calc(var(--h, 1) * 100vh); }
+  /* a .fill block then starts at its own content height and grows into what the screen leaves */
+  main > :is(section, .section) > .wrap > .fill, .group > .fill { flex: 1 1 auto; }
 }
 
 /* ---------------------------------------------------------------- replay (in the hero frame) */
@@ -208,3 +210,93 @@
 .cite__facts dt { color: var(--p-muted); }
 .cite__facts dd { margin: 0; }
 @media (max-width: 639px) { .qs__code pre { padding-right: 16px; padding-top: 48px; } }
+
+/* the four steps, drawn flat: one real repair, ranked top to bottom, culprit in red */
+.fs-wrap { min-width: 0; align-self: start; }
+.fs { margin: 0; border: 1px solid color-mix(in oklab, var(--p-ink) 12%, transparent); border-radius: var(--r-lg); background: var(--p-surface); overflow: hidden; }
+.fs__bar { display: flex; align-items: center; gap: var(--s-3); padding: 10px 12px 10px 20px; border-bottom: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent); }
+.fs__title { font: 500 13px/1 var(--font-mono); }
+.fs__now { margin-left: auto; font-size: 12px; color: var(--p-muted); }
+.fs__pause { min-width: 44px; height: 36px; padding: 0 14px; border: 1px solid color-mix(in oklab, var(--p-ink) 18%, transparent); border-radius: var(--r-btn); background: var(--p-bg); color: var(--p-ink); font: 500 var(--t-small)/1 var(--font-text); cursor: pointer; }
+.fs__pause:hover { background: color-mix(in oklab, var(--p-ink) 6%, var(--p-bg)); }
+.fs__body { display: grid; gap: 0; }
+.fs__stage { padding: 18px 20px; border-top: 1px solid color-mix(in oklab, var(--p-ink) 8%, transparent); transition: opacity .4s ease, background-color .4s ease; }
+.fs__stage:first-child { border-top: 0; }
+.fs__label { display: flex; gap: 10px; align-items: baseline; margin: 0 0 12px; font-size: var(--t-small); font-weight: 500; }
+.fs__label span { font: 500 11px/1 var(--font-mono); color: var(--p-muted); }
+/* stages after the current one wait, dimmed; the current one is lifted */
+.fs[data-step="0"] [data-at="1"], .fs[data-step="0"] [data-at="2"], .fs[data-step="0"] [data-at="3"],
+.fs[data-step="1"] [data-at="2"], .fs[data-step="1"] [data-at="3"],
+.fs[data-step="2"] [data-at="3"] { --wait: 1; }
+/* a waiting stage keeps its words readable (muted, 4.5:1) and fades only its drawing */
+.fs [data-at] { --wait: 0; }
+.fs__stage { color: color-mix(in oklab, var(--p-muted) calc(var(--wait) * 100%), var(--p-ink)); }
+.fs__stage :is(.fs__tests i, .fs__score) { opacity: calc(1 - var(--wait) * .7); transition: opacity .4s ease; }
+.fs:not(.is-still)[data-step="0"] [data-at="0"], .fs:not(.is-still)[data-step="1"] [data-at="1"],
+.fs:not(.is-still)[data-step="2"] [data-at="2"], .fs:not(.is-still)[data-step="3"] [data-at="3"] { background: var(--p-bg); }
+.fs__tests { display: flex; flex-wrap: wrap; gap: 8px; }
+.fs__tests i { width: 22px; height: 22px; border-radius: 3px; }
+.fs__tests .is-ok { background: var(--c-pass); }
+.fs__tests .is-bad { background: var(--c-fail); }
+.fs__rank { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: r; }
+.fs__rank li { counter-increment: r; display: grid; grid-template-columns: 20px minmax(0, 1fr) minmax(60px, 34%); align-items: center; gap: 10px; min-height: 30px; padding: 0 10px; border-radius: 4px; background: var(--p-bg); font: 13px/1.2 var(--font-mono); }
+.fs__rank li::before { content: counter(r); color: var(--p-muted); font-size: 11px; }
+.fs__rank code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs__score { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--p-muted) var(--w), color-mix(in oklab, var(--p-ink) 10%, transparent) var(--w)); }
+.fs__rank li.is-culprit { background: var(--c-fail-bg); color: var(--c-fail-ink); box-shadow: inset 3px 0 0 var(--c-fail); }
+.fs__rank li.is-culprit::before { color: var(--c-fail-ink); }
+.fs__rank li.is-culprit .fs__score { background: linear-gradient(90deg, var(--c-fail) var(--w), transparent var(--w)); }
+.fs__diff { margin: 0; padding: 10px 0; overflow-x: auto; border-radius: 4px; background: var(--p-bg); font: 13px/22px var(--font-mono); }
+.fs__diff span { display: block; padding: 0 12px; white-space: pre; }
+.fs__diff .is-del { background: var(--c-fail-bg); color: var(--c-fail-ink); }
+.fs__diff .is-add { background: var(--c-pass-bg); color: var(--c-pass-ink); }
+:root { --c-fail: #c0504a; --c-fail-bg: #f6dfdc; --c-fail-ink: #8a2a24; --c-pass: #5e8a64; --c-pass-bg: #dcebdc; --c-pass-ink: #2f5a35; }
+
+/* the theme toggle in the header */
+.nav__theme { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); border-radius: var(--r-btn); background: transparent; color: var(--ink); cursor: pointer; }
+.nav__theme:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.nav__theme .i-sun, :root[data-theme="dark"] .nav__theme .i-moon { display: none; }
+:root[data-theme="dark"] .nav__theme .i-sun { display: block; }
+
+/* dark: the same warm palette stepped down, not inverted */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --p-bg: #1b1916; --p-surface: #25221e; --p-ink: #eee7dc; --p-muted: #ada597;
+  --p-accent: #c4a77c; --p-accent-ink: #14120f; --p-action: #c4a77c; --p-action-ink: #14120f;
+  --p-inv-bg: #100f0d; --p-inv-surface: #1f1d19; --p-inv-ink: #eee7dc; --p-inv-muted: #ada597;
+  --p-inv-accent: #c4a77c; --p-inv-accent-ink: #14120f; --p-inv-action: #c4a77c; --p-inv-action-ink: #14120f;
+  --ground-bg: #2b2620; --ground-surface: #332d26; --ground-ink: #eee7dc; --ground-muted: #b9ae9c; --ground-accent: #c9955f;
+  --rc-p: #c68b3e; --rc-c: #a0521c; /* validated on the dark surface */
+  --ok-bg: #22301f; --ok-ink: #a3cfa7; --no-bg: #3a2220; --no-ink: #f0a8a0;
+  --c-fail: #d0665f; --c-fail-bg: #3a2220; --c-fail-ink: #f0a8a0; --c-pass: #6f9d75; --c-pass-bg: #22301f; --c-pass-ink: #a3cfa7;
+  --u-tile: #2a2622;
+}
+:root[data-theme="dark"] .rp.ui { box-shadow: 0 12px 24px -8px rgb(0 0 0 / .5), 0 32px 64px -24px rgb(0 0 0 / .6); }
+/* the dataset badges keep 4.5:1 on their tinted discs in the dark theme too */
+:root[data-theme="dark"] .ui-avatar { color: color-mix(in oklab, oklch(0.88 0.06 var(--h)) 70%, var(--u-ink)); background: color-mix(in oklab, oklch(0.6 0.08 var(--h)) 30%, var(--u-bg)); }
+/* a history row opens its run through a real button laid over the whole row */
+.ui-win__row[data-run] { position: relative; cursor: pointer; }
+.row-open { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.row-open:focus-visible { outline-offset: -2px !important; }
+/* the four dataset and setup counts sit two by two on a phone and a tablet */
+@media (max-width: 1023px) {
+  #results .grid.stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-5); }
+  #results .grid.stats > * { grid-column: auto; }
+}
+/* the phone menu covers the page with a solid ground (the header's own ground is see-through) */
+@media (max-width: 1023px) {
+  .nav.is-open .nav__links, .nav.is-open .nav__actions { background: var(--p-bg); }
+}
+/* from 1024 to 1279 the header is tight: GitHub shows as its mark, its name kept for screen readers */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .nav__ghword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .nav__actions { gap: var(--s-3); }
+  .nav__links .nav__link { padding-inline: 8px; }
+  .nav__actions .btn { padding-inline: var(--s-4); }
+}
+/* from 1024 up the links take the room between the logo and the actions (centred in it), so a wide
+   actions group never runs into them */
+@media (min-width: 1024px) {
+  .nav--centre .nav__bar { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-5); }
+  .nav--centre .nav__links { justify-content: center; }
+}

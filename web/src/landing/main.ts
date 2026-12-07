@@ -5,11 +5,15 @@ import type { SiteData } from "../data/types";
 import { mountResults } from "./results";
 import { mountReplay } from "./replay/mount";
 import { mountStart } from "./start";
+import { mountSteps } from "./steps";
+import { mountTheme } from "./theme";
 
 const data = site as unknown as SiteData;
 
 for (const el of document.querySelectorAll<HTMLElement>("[data-results]")) mountResults(el);
+mountTheme();
 mountStart();
+mountSteps();
 
 const rp = document.querySelector<HTMLElement>("[data-replay]");
 if (rp) {
@@ -23,16 +27,13 @@ if (rp) {
   for (const el of document.querySelectorAll<HTMLElement>("[data-run]:not([data-replay]), [data-open-run]")) {
     const id = el.dataset.openRun ?? el.dataset.run!;
     if (el.tagName === "LI") {
-      el.tabIndex = 0;
-      el.setAttribute("role", "button");
-      el.setAttribute("aria-label", `Replay ${data.runs.find((r) => r.id === id)?.bug ?? id}`);
+      // the row stays a list item; a button over it carries the action for keyboards and screen readers
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "row-open";
+      b.setAttribute("aria-label", `Replay ${data.runs.find((r) => r.id === id)?.bug ?? id}`);
+      el.append(b);
     }
     el.addEventListener("click", () => open(id));
-    el.addEventListener("keydown", (e) => {
-      if (el.tagName === "LI" && (e.key === "Enter" || e.key === " ")) {
-        e.preventDefault();
-        open(id);
-      }
-    });
   }
 }

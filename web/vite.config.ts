@@ -19,6 +19,19 @@ const siteData = (): Plugin => ({
       return renderPage(html, data);
     },
   },
+  // robots.txt always; sitemap.xml only once the site's address is known
+  generateBundle() {
+    const data = JSON.parse(readFileSync(DATA, "utf-8")) as SiteData;
+    const url = data.site.url;
+    const sitemap = url ? new URL("/sitemap.xml", url).href : null;
+    this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /api/\n${sitemap ? `Sitemap: ${sitemap}\n` : ""}` });
+    if (url)
+      this.emitFile({
+        type: "asset",
+        fileName: "sitemap.xml",
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${new URL("/", url).href}</loc><lastmod>${data.generated.slice(0, 10)}</lastmod></url>\n</urlset>\n`,
+      });
+  },
   configureServer(server) {
     server.watcher.add(DATA);
     server.watcher.on("change", (f) => {
@@ -52,11 +65,6 @@ export default defineConfig({
     assetsDir: "static",
     rollupOptions: {
       input: { main: "index.html", app: "app.html" },
-      output: {
-        manualChunks(id) {
-          if (/node_modules[\/]three/.test(id)) return "three";
-        },
-      },
     },
   },
 });

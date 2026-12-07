@@ -93,6 +93,7 @@ export interface SiteData {
   generated: string;
   repo: { url: string; stars: number | null };
   paper: { url: string | null; title: string | null };
+  site: { url: string | null };
   project: {
     name: string | null;
     description: string | null;

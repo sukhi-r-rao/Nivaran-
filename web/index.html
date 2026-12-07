@@ -8,23 +8,26 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Nivaran: Python bug repair, kept when your tests pass">
 <meta property="og:description" content="A local model rewrites the faulty function. Your pytest suite decides whether the patch stays.">
-<meta property="og:image" content="share.jpg">
+<meta property="og:image" content="<!--@og-image-->">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nivaran: Python bug repair, kept when your tests pass. Functions ranked with gcd() first, in red, and six passing tests.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#f5f1e9">
-<!-- <link rel="canonical" href="https://[the project's domain]/"> -->
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#f5f1e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<script>/* the theme before first paint: the visitor's choice, else the system's */(function(){var t=null;try{t=localStorage.getItem("nivaran-theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"})()</script>
+<!--@head-urls-->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
-<link rel="stylesheet" href="assets/layout/hero-window.css">
+<link rel="stylesheet" href="/src/landing/styles.css">
 <style>
 :root {
   --p-bg: #f5f1e9; --p-surface: #e9e3d9; --p-ink: #242320; --p-muted: #635e57;
@@ -39,21 +42,9 @@
   --display-tracking-xl: -0.04em;
 }
 </style>
-<link rel="stylesheet" href="assets/ui/base.css">
-<link rel="stylesheet" href="assets/ui/window/fragment.css">
-<link rel="stylesheet" href="assets/ui/diff-review/fragment.css">
-<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
-<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
-<link rel="stylesheet" href="assets/ui/chat/fragment.css">
-<link rel="stylesheet" href="assets/diagrams/diagram.css">
-<link rel="stylesheet" href="assets/moments/counter-rolls/moment.css">
-<link rel="stylesheet" href="/src/landing/landing.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="assets/moments/moments.js">
-<link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
 <style>
   /* the hero's lit frame, which holds the replay */
   .hero__art { background:
@@ -84,14 +75,7 @@
   /* the feature panels */
   #parts .panel { --p-h: 300px; }
   @media (max-width: 639px) { #parts .panel { --p-h: 180px; } #parts .panel:has(.dg) { --p-h: 220px; } }
-  /* the repair in 3D: the frame, the still under the canvas, the step list beside it */
-  .repair3d { position: relative; overflow: hidden; border-radius: var(--r-lg); background: var(--p-surface); align-self: stretch; min-height: 560px; }
-  @media (max-width: 1023px) { .repair3d { min-height: 420px; } }
-  @media (max-width: 639px) { .repair3d { min-height: 420px; } }
-  .repair3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .repair3d__still { position: absolute; inset: 0; width: 100%; height: 100%; padding: 8%; }
-  .repair3d.is-live .repair3d__still { visibility: hidden; }
-  .repair3d .repair3d__pause { position: absolute; right: 16px; bottom: 16px; z-index: 2; min-width: 44px; height: 44px; padding: 0 16px; border-radius: var(--r-btn); border: 1px solid color-mix(in oklab, var(--p-ink) 18%, transparent); background: var(--p-bg); color: var(--p-ink); font: 500 var(--t-small)/1 var(--font-text); cursor: pointer; }
+  /* the four steps beside their picture */
   .steps-3d { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; gap: 0; counter-reset: st; }
   .steps-3d li { padding: var(--s-5) 0; border-top: 1px solid color-mix(in oklab, var(--p-ink) 14%, transparent); }
   .steps-3d li:last-child { border-bottom: 1px solid color-mix(in oklab, var(--p-ink) 14%, transparent); }
@@ -150,7 +134,8 @@
       <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="nav__link nav__gh" href="<!--@repo-href-->"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub<span class="nav__stars">{{repo.stars|stars}}</span></a>
+      <a class="nav__link nav__gh" href="<!--@repo-href-->"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="nav__ghword">GitHub</span><span class="nav__stars">{{repo.stars|stars}}</span></a>
+      <button class="nav__theme" type="button" data-theme-toggle aria-label="Dark theme" aria-pressed="false"><svg class="i-moon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="i-sun" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
       <a class="btn btn--primary" href="#quickstart">Install Nivaran</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
@@ -224,16 +209,15 @@
       <div class="grid grid--top fill">
         <div class="span-5">
           <h2 id="how-h">How a repair runs, in four steps</h2>
-          <ol class="steps-3d" data-steps-3d>
+          <ol class="steps-3d" data-steps-list>
             <li class="is-current"><h3><span>01</span>Reproduce the bug</h3><p>pytest runs the failing test on the buggy code. Nivaran keeps its output and stack trace.</p></li>
             <li><h3><span>02</span>Rank the functions behind the bug</h3><p>Three rankings, by stack trace, BM25 and embeddings, merge into one list of suspects.</p></li>
             <li><h3><span>03</span>Repair the top suspect</h3><p>Qwen2.5-Coder 7B rewrites one function. A failing patch goes back to it with the pytest output.</p></li>
             <li><h3><span>04</span>Keep the repair if pytest passes</h3><p>The whole suite runs again. One failing test, and the patch is thrown away.</p></li>
           </ol>
         </div>
-        <div class="repair3d span-6 start-7" data-visual data-repair3d role="img" aria-label="Lines of a Python file in 3D: one line turns red, a scan finds it, it turns over into the fixed line and six tests light up green">
-          <svg class="repair3d__still" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="20" y="10" width="360" height="236" rx="4" fill="#efe9df"/><rect x="40" y="26" width="186" height="10" rx="2" fill="#d8cfc0"/><rect x="62" y="45" width="240" height="10" rx="2" fill="#d8cfc0"/><rect x="84" y="64" width="144" height="10" rx="2" fill="#e2dacd"/><rect x="62" y="83" width="174" height="10" rx="2" fill="#d8cfc0"/><rect x="84" y="102" width="210" height="10" rx="2" fill="#6b8f71"/><rect x="40" y="121" width="168" height="10" rx="2" fill="#e2dacd"/><rect x="40" y="140" width="252" height="10" rx="2" fill="#d8cfc0"/><rect x="62" y="159" width="120" height="10" rx="2" fill="#d8cfc0"/><rect x="62" y="178" width="198" height="10" rx="2" fill="#e2dacd"/><rect x="84" y="197" width="156" height="10" rx="2" fill="#d8cfc0"/><rect x="40" y="216" width="222" height="10" rx="2" fill="#d8cfc0"/><rect x="60" y="262" width="24" height="24" rx="2" fill="#6b8f71"/><rect x="110" y="262" width="24" height="24" rx="2" fill="#6b8f71"/><rect x="160" y="262" width="24" height="24" rx="2" fill="#6b8f71"/><rect x="210" y="262" width="24" height="24" rx="2" fill="#6b8f71"/><rect x="260" y="262" width="24" height="24" rx="2" fill="#6b8f71"/><rect x="310" y="262" width="24" height="24" rx="2" fill="#6b8f71"/></svg>
-          <button class="repair3d__pause" type="button" data-repair3d-pause aria-pressed="false">Pause</button>
+        <div class="span-6 start-7 fs-wrap">
+<!--@steps-art-->
         </div>
       </div>
     </div>
@@ -312,7 +296,7 @@
         <h2 id="results-h">{{setups.length|Words}} setups, run on the same bugs</h2>
         <p>Each setup adds one part to the one before. A patch that passes is plausible; it counts as correct only after a person has read it.</p>
       </div>
-      <div class="grid" data-moment="counter-rolls">
+      <div class="grid stats" data-moment="counter-rolls">
         <div class="span-3"><p class="t-stat">{{datasets.quixbugs.count}}</p><p class="t-small muted">QuixBugs bugs, one function each</p></div>
         <div class="span-3"><p class="t-stat">{{datasets.planted.count}}</p><p class="t-small muted">planted bugs in tdom and fastopenapi</p></div>
         <div class="span-3"><p class="t-stat">{{datasets.bugsinpy.count}}</p><p class="t-small muted">real BugsInPy bugs from thefuck and sanic</p></div>
@@ -443,6 +427,5 @@
 
 <script type="module" src="/src/landing/main.ts"></script>
 <script type="module" src="/src/landing/kit.ts"></script>
-<script type="module" src="/src/landing/repair3d.ts"></script>
 </body>
 </html>

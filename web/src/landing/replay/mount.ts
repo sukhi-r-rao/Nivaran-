@@ -27,6 +27,7 @@ export function mountReplay(root: HTMLElement, data: SiteData): ReplayHandle {
   let timer = 0;
   let shownIndex = -1;
   let shownRun = run.id;
+  let touched = false; // the visitor has used the controls, so autoplay stays out of the way
 
   const render = (announce: boolean) => {
     if (shownRun !== s.run) {
@@ -62,6 +63,7 @@ export function mountReplay(root: HTMLElement, data: SiteData): ReplayHandle {
   };
 
   const dispatch = (a: Action, announce = a.type !== "tick") => {
+    if (announce) touched = true;
     s = reduce(s, a);
     render(announce || !s.playing);
     schedule();
@@ -88,9 +90,14 @@ export function mountReplay(root: HTMLElement, data: SiteData): ReplayHandle {
     schedule();
   }).observe(root);
 
-  // with motion allowed the first run plays by itself once the replay is on screen
-  if (!reduced) dispatch({ type: "play" }, false);
-  else render(false);
+  // with motion allowed the first run plays by itself once the replay is on screen, starting a
+  // moment after the page has loaded so it never competes with the first paint
+  render(false);
+  if (!reduced) {
+    const start = () => setTimeout(() => !touched && dispatch({ type: "play" }, false), 1200);
+    if (document.readyState === "complete") start();
+    else addEventListener("load", start, { once: true });
+  }
 
   return {
     open(runId: string, playIt = !reduced) {

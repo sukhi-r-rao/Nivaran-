@@ -1,0 +1,18 @@
+/* The page's styles in one file, so the build bundles and minifies them: the design kit (copied
+   from the taste skill into public/assets, kept unchanged there) and then the landing page's own. */
+@import "../../public/assets/system.css";
+@import "../../public/assets/ui/cards.css";
+@import "../../public/assets/motion/motion.css";
+@import "../../public/assets/backgrounds/backgrounds.css";
+@import "../../public/assets/layout/layout.css";
+@import "../../public/assets/icons/icon.css";
+@import "../../public/assets/layout/hero-window.css";
+@import "../../public/assets/ui/base.css";
+@import "../../public/assets/ui/window/fragment.css";
+@import "../../public/assets/ui/diff-review/fragment.css";
+@import "../../public/assets/ui/terminal-run/fragment.css";
+@import "../../public/assets/ui/checklist/fragment.css";
+@import "../../public/assets/ui/chat/fragment.css";
+@import "../../public/assets/diagrams/diagram.css";
+@import "../../public/assets/moments/counter-rolls/moment.css";
+@import "./landing.css";

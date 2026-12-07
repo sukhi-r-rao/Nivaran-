@@ -35,6 +35,9 @@ REPO = "sukhi-r-rao/Nivaran-"
 # links "Read the paper" to the README's notes for the paper and marks the link as pending.
 PAPER_URL: str | None = None
 PAPER_TITLE: str | None = None
+# TODO: the address the landing page is published at, e.g. "https://nivaran.example/". Until it is
+# set the page has no canonical link or og:url and the build writes no sitemap.
+SITE_URL: str | None = None
 DATASETS = {"quixbugs": "QuixBugs", "planted": "Planted", "bugsinpy": "BugsInPy"}
 # The seven setups of the page, in order, and the local config suffix each one is read from.
 SETUPS = [("B0", "b0"), ("B1", "b1"), ("B2", "b2"), ("B3", "b3"), ("B4", "b4-3"),
@@ -416,6 +419,7 @@ def build(root: Path = ROOT, results: Path | None = None, offline: bool = False)
                  "stars": None if offline else github_stars()},
         "project": project_facts(root),
         "paper": {"url": PAPER_URL, "title": PAPER_TITLE},
+        "site": {"url": SITE_URL},
         "datasets": {ds: {"label": DATASETS[ds], "count": counts[ds]} for ds in DATASETS},
         "setups": [sid for sid, _ in SETUPS],
         "results": table,
