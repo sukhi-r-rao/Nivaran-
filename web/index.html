@@ -47,6 +47,7 @@
 <link rel="stylesheet" href="assets/ui/chat/fragment.css">
 <link rel="stylesheet" href="assets/diagrams/diagram.css">
 <link rel="stylesheet" href="assets/moments/counter-rolls/moment.css">
+<link rel="stylesheet" href="/src/landing/landing.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
@@ -370,6 +371,12 @@
           <li><span class="rows__name">B5+</span><p>The agent with a test-writer and a reviewer</p><span class="rows__value">Agent and reviewer</span></li>
         </ul>
       </div>
+<!--@results-->
+      <ul class="caveats">
+        <li>QuixBugs is probably in the model's training data, so read its rates with care. B0 to B2 are not run on it, because its bug reports name the function.</li>
+        <li>Recall@k, whether the faulty function is in the top k suspects, means most on Planted and BugsInPy.</li>
+        <li>Only local runs are shown. Runs through the Claude API are not reproducible bit for bit.</li>
+      </ul>
     </div>
   </section>
 
@@ -427,6 +434,7 @@
   </div>
 </footer>
 
+<script type="module" src="/src/landing/main.ts"></script>
 <script type="module" src="/src/landing/kit.ts"></script>
 <script type="module" src="/src/landing/repair3d.ts"></script>
 </body>

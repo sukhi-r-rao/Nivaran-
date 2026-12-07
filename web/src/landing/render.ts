@@ -3,11 +3,10 @@
 //   {{path}} or {{path|filter}}  a value from site.json, or a "pending" mark when it is null
 //   <!--@name-->                 a block from the renderers below
 import type { DatasetId, Run, SiteData, Step, TestSummary } from "../data/types";
+import { esc, PENDING } from "./html";
+import { renderResults } from "./results";
 
-export const esc = (s: unknown): string =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-
-export const PENDING = '<span class="pending" title="Not in results/ yet">pending</span>';
+export { esc, PENDING };
 
 export function get(data: unknown, path: string): unknown {
   let cur: unknown = data;
@@ -352,6 +351,7 @@ export const blocks: Record<string, (d: SiteData) => string> = {
   terminal,
   "feedback-card": feedbackCard,
   "review-card": reviewCard,
+  results: renderResults,
 };
 
 export function registerBlock(name: string, fn: (d: SiteData) => string) {

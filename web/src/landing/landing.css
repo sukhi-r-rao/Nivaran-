@@ -1,0 +1,73 @@
+/* Page CSS for the landing page's data-driven parts: the results chart, the replay, the
+   quick start and the citation. The design kit (public/assets) styles everything else. */
+
+:root {
+  --rc-p: #b8782a; /* plausible, validated with the dataviz checks on #f5f1e9 */
+  --rc-c: #8c4517; /* correct */
+  --ok-bg: #e3ebe2; --ok-ink: #3f6646; --no-bg: #f3e1df; --no-ink: #93413d;
+}
+
+.pending { font: 500 0.82em/1 var(--font-mono); color: var(--p-muted); border-bottom: 1px dashed currentColor; }
+.pending-note { margin: 0; padding: 4px 16px 16px; font-size: 13px; line-height: 20px; color: var(--u-muted, var(--p-muted)); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- results chart */
+.caveats { margin: var(--s-5) 0 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); font-size: var(--t-small); color: var(--p-muted); }
+.caveats li { padding-left: 18px; position: relative; }
+.caveats li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 1px; background: currentColor; }
+.rc { position: relative; margin-top: var(--s-7); }
+.rc__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-5); }
+.rc__tabs { display: inline-flex; padding: 3px; gap: 2px; border-radius: 6px; background: var(--p-surface); }
+.rc__tab { min-height: 40px; padding: 0 16px; border: 0; border-radius: 4px; background: transparent; color: var(--p-muted); font: 500 var(--t-small)/1 var(--font-text); cursor: pointer; }
+.rc__tab[aria-selected="true"] { background: var(--p-bg); color: var(--p-ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.rc__legend { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin: 0; padding: 0; list-style: none; font-size: var(--t-small); color: var(--p-ink); }
+.rc__legend li { display: inline-flex; align-items: center; gap: 8px; }
+.rc__key { width: 12px; height: 12px; border-radius: 3px; }
+.rc__key--p { background: var(--rc-p); }
+.rc__key--c { background: var(--rc-c); }
+.rc__chart { position: relative; height: 300px; }
+.rc__grid { position: absolute; inset: 0 0 32px 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.rc__grid { left: 40px; }
+.rc__grid span { display: block; height: 0; border-top: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent); }
+.rc__grid span:last-child { border-top-color: color-mix(in oklab, var(--p-ink) 35%, transparent); }
+.rc__cols { position: absolute; inset: 0 0 0 40px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.rc__axis { position: absolute; inset: 0 auto 32px 0; width: 36px; display: flex; flex-direction: column; justify-content: space-between; font: 11px/1 var(--font-mono); color: var(--p-muted); text-align: right; }
+.rc__axis span { transform: translateY(-50%); }
+.rc__axis span:last-child { transform: translateY(-100%); }
+.rc__col { display: flex; flex-direction: column; min-width: 0; border-radius: 4px; outline-offset: 2px; }
+.rc__col:hover, .rc__col:focus-visible { background: color-mix(in oklab, var(--p-ink) 4%, transparent); }
+.rc__plot { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding-top: 22px; }
+.rc__bar { position: relative; width: min(26px, 38%); height: calc(var(--v) * 100%); min-height: 2px; border-radius: 4px 4px 0 0; }
+.rc__bar--p { background: var(--rc-p); }
+.rc__bar--c { background: var(--rc-c); }
+.rc__bar--c.is-pending { background: none; border-bottom: 2px dashed var(--rc-c); border-radius: 0; }
+.rc__val { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); font: 500 12px/1 var(--font-mono); color: var(--p-ink); white-space: nowrap; }
+.rc__note { align-self: flex-end; padding: 0 2px 8px; font-size: 12px; line-height: 15px; color: var(--p-muted); text-align: center; }
+.rc__x { height: 32px; display: grid; place-items: center; font: 500 13px/1 var(--font-mono); color: var(--p-ink); }
+.rc__tip { position: absolute; z-index: 3; width: 240px; padding: 8px 10px; border-radius: 6px; background: var(--p-ink); color: var(--p-bg); font-size: 13px; line-height: 18px; transform: translateY(-100%); pointer-events: none; }
+.rc__table { margin-top: var(--s-5); font-size: var(--t-small); }
+.rc__table summary { cursor: pointer; font-weight: 500; min-height: 32px; display: inline-flex; align-items: center; }
+.rc__scroll { overflow-x: auto; }
+.rc__table table { width: 100%; min-width: 420px; border-collapse: collapse; margin-top: var(--s-3); }
+.rc__table th, .rc__table td { padding: 8px 10px; text-align: left; border-top: 1px solid color-mix(in oklab, var(--p-ink) 12%, transparent); font-variant-numeric: tabular-nums; }
+.rc__table thead th { font-weight: 500; color: var(--p-muted); border-top: 0; }
+.rc__table tbody th { font-family: var(--font-mono); font-weight: 500; }
+.rc__foot { margin: var(--s-4) 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 20px; color: var(--p-muted); }
+@media (max-width: 639px) {
+  .rc__chart { height: 260px; }
+  .rc__cols { inset: 0 0 0 30px; }
+  .rc__axis { width: 26px; }
+  .rc__grid { left: 30px; }
+  .rc__bar { width: 40%; }
+  .rc__val { font-size: 10px; }
+  .rc__note { font-size: 10px; line-height: 12px; }
+  .rc__tabs { width: 100%; }
+  .rc__tab { flex: 1; padding: 0 8px; }
+}
+.rc__grid, .rc__axis { top: 22px; }
+
+/* Sections hold real data now (a chart, a replay), so they grow with it: at least their
+   screens, never a fixed height that would lay their last rows over the next section. */
+@media (min-width: 1280px) {
+  main > :is(section, .section):not(.hero, .section--hero) { height: auto; min-height: calc(var(--h, 1) * 100vh); }
+}
