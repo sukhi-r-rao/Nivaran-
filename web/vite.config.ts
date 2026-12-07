@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { renderPage } from "./src/landing/render";
+import { renderPage } from "./src/landing/page";
 import type { SiteData } from "./src/data/types";
 
 // The landing page's numbers and data-driven blocks are written into index.html from
