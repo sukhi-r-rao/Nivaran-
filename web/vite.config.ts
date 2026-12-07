@@ -1,6 +1,31 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { renderPage } from "./src/landing/render";
+import type { SiteData } from "./src/data/types";
+
+// The landing page's numbers and data-driven blocks are written into index.html from
+// src/data/site.json (made by scripts/build_site_data.py), in development and in the build.
+const DATA = fileURLToPath(new URL("./src/data/site.json", import.meta.url));
+const siteData = (): Plugin => ({
+  name: "nivaran-site-data",
+  transformIndexHtml: {
+    order: "pre",
+    handler(html, ctx) {
+      if (!ctx.filename.split("\\").join("/").endsWith("/index.html")) return html;
+      const data = JSON.parse(readFileSync(DATA, "utf-8")) as SiteData;
+      return renderPage(html, data);
+    },
+  },
+  configureServer(server) {
+    server.watcher.add(DATA);
+    server.watcher.on("change", (f) => {
+      if (f.split("\\").join("/").endsWith("src/data/site.json")) server.ws.send({ type: "full-reload" });
+    });
+  },
+});
 
 // Two pages: index.html (the landing page, plain HTML with the design kit in public/assets) and
 // app.html (the React app at /app). In development /app and its sub-paths are served app.html.
@@ -17,7 +42,7 @@ const appRoutes = (): Plugin => ({
 
 // The API (python -m nivaran.server) runs on 8765; in development Vite forwards /api to it.
 export default defineConfig({
-  plugins: [appRoutes(), react(), tailwindcss()],
+  plugins: [siteData(), appRoutes(), react(), tailwindcss()],
   server: {
     proxy: { "/api": { target: "http://127.0.0.1:8765", changeOrigin: false } },
   },

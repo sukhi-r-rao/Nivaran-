@@ -11,6 +11,7 @@ All notable changes. Dates are YYYY-MM-DD.
 - Removed the React landing page, the 3D lotus and constellation, GSAP, Lenis and React Three Fiber.
 
 ### Added
+- `scripts/build_site_data.py` writes `web/src/data/site.json` from `results/` (dataset counts, per-setup rates, Recall@k, McNemar, replayable runs); `npm run build` runs it first. Every number on the landing page now comes from that file, and missing values show as "pending".
 - BugsInPy setup: an image per requirements file, a timeout on every package install, and 24 verified bugs (thefuck and sanic) in `data/bugsinpy_verified.txt`.
 - Accounts for the web app: sign up or log in from the landing page and go straight to the app; log out from the sidebar. Passwords are hashed with scrypt; accounts live in `.nivaran_data/` (never committed).
 - New web front end (`web/`): a landing page with a 3D code constellation that plays the repair (a failing function turns red, a scan ranks the suspects, tests run, the fix turns it champagne), a scroll-pinned walk through the six steps, and the live app at `/app` to run repairs and watch every step stream in, with history, results and system status. Built in the owner's palette (Warm Ivory, Obsidian, Champagne) with Playfair Display and Inter.
